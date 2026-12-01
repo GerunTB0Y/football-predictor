@@ -212,6 +212,11 @@ def _compute_inference_features(
         "home_goals_conceded_avg": hgc,
         "away_goals_scored_avg": ags,
         "away_goals_conceded_avg": agc,
+        # Player availability — set to defaults; overridden by UI sliders
+        "home_key_players_available": 11,
+        "away_key_players_available": 11,
+        "home_top_scorer_fit": 1,
+        "away_top_scorer_fit": 1,
         # Extended fields for enhanced UI
         "home_last5": _last5_results(home_team),
         "away_last5": _last5_results(away_team),
@@ -221,11 +226,24 @@ def _compute_inference_features(
     }
 
 
-def predict(home_team: str, away_team: str, df: pd.DataFrame) -> tuple[float, float, float]:
+def predict(
+    home_team: str,
+    away_team: str,
+    df: pd.DataFrame,
+    home_key_avail: int = 11,
+    away_key_avail: int = 11,
+    home_top_fit: int = 1,
+    away_top_fit: int = 1,
+) -> tuple[float, float, float]:
     """Run the model and return (prob_home, prob_draw, prob_away)."""
     model, preprocessor = load_model_and_preprocessor()
     reference_date = df["Date"].max() + pd.Timedelta(days=7)
     features = _compute_inference_features(df, home_team, away_team, reference_date)
+    # Override player availability with UI-provided values
+    features["home_key_players_available"] = home_key_avail
+    features["away_key_players_available"] = away_key_avail
+    features["home_top_scorer_fit"] = home_top_fit
+    features["away_top_scorer_fit"] = away_top_fit
     X = pd.DataFrame([features])[FEATURE_COLS]
     X_transformed = preprocessor.transform(X)
     proba = model.predict_proba(X_transformed)[0]
@@ -403,8 +421,6 @@ def _render_fans_tab(
     af_val = features.get("away_form", np.nan)
     hhr = features.get("home_home_record", np.nan)
     aar = features.get("away_away_record", np.nan)
-    hgs = features.get("home_goals_scored_avg", np.nan)
-    ags = features.get("away_goals_scored_avg", np.nan)
     h2h_hw = features.get("h2h_home_wins", np.nan)
 
     with mc1:
@@ -448,8 +464,42 @@ def _render_fans_tab(
             unsafe_allow_html=True,
         )
 
+    st.divider()
+
+    # ---- Player availability summary
+    st.markdown("#### 🏥 Player Availability Summary")
+    av1, av2 = st.columns(2)
+    home_ka = features.get("home_key_players_available", 11)
+    away_ka = features.get("away_key_players_available", 11)
+    home_tf = features.get("home_top_scorer_fit", 1)
+    away_tf = features.get("away_top_scorer_fit", 1)
+
+    with av1:
+        ka_col = "#198754" if home_ka >= 9 else "#fd7e14" if home_ka >= 7 else "#dc3545"
+        st.markdown(
+            _metric_card(
+                f"🏠 {home_team} — Key Players",
+                f"{home_ka}/11",
+                "✅ Top scorer fit" if home_tf == 1 else "❌ Top scorer out",
+                ka_col,
+            ),
+            unsafe_allow_html=True,
+        )
+    with av2:
+        ka_col2 = "#198754" if away_ka >= 9 else "#fd7e14" if away_ka >= 7 else "#dc3545"
+        st.markdown(
+            _metric_card(
+                f"✈️ {away_team} — Key Players",
+                f"{away_ka}/11",
+                "✅ Top scorer fit" if away_tf == 1 else "❌ Top scorer out",
+                ka_col2,
+            ),
+            unsafe_allow_html=True,
+        )
+
     st.caption(
-        "⚠️ Based on historical match data only. No betting odds or real-time data are used."
+        "⚠️ Based on historical match data only. Player availability is set manually above. "
+        "No betting odds or real-time data are used."
     )
 
 
@@ -479,6 +529,7 @@ def _render_analysts_tab(
         ("Goals conceded avg (last 5)", features["home_goals_conceded_avg"], features["away_goals_conceded_avg"], 4.0),
         ("Home/Away win rate (season)", features["home_home_record"], features["away_away_record"], 1.0),
         ("Rest days since last match", features["home_rest_days"], features["away_rest_days"], 20.0),
+        ("Key players available", features.get("home_key_players_available", 11), features.get("away_key_players_available", 11), 11.0),
     ]
 
     table_html = (
@@ -679,6 +730,19 @@ def _render_coaches_tab(
         rest_str = f"{rest:.0f} days" if not np.isnan(rest) else "N/A"
         st.markdown(f"*Rest days:* **{rest_str}**")
 
+        # Player availability
+        st.markdown("")
+        key_avail = features.get("home_key_players_available" if is_home else "away_key_players_available", 11)
+        top_fit = features.get("home_top_scorer_fit" if is_home else "away_top_scorer_fit", 1)
+        avail_colour = "#198754" if key_avail >= 9 else "#fd7e14" if key_avail >= 7 else "#dc3545"
+        top_icon = "✅" if top_fit == 1 else "❌"
+        st.markdown(
+            f"*Key players available:* "
+            f"<span style='font-weight:700; color:{avail_colour};'>{key_avail}/11</span>"
+            f"&nbsp;&nbsp; *Top scorer:* {top_icon}",
+            unsafe_allow_html=True,
+        )
+
         st.markdown("</div>", unsafe_allow_html=True)
 
     with sc1:
@@ -800,6 +864,45 @@ def main() -> None:
 
     st.divider()
 
+    # ------------------------------------------------- Player Availability Panel
+    st.markdown("### 🏥 Player Availability")
+    st.caption(
+        "Adjust the sliders to reflect known injuries or suspensions before the match. "
+        "These directly influence the prediction."
+    )
+
+    pa_home_col, pa_away_col = st.columns(2)
+
+    with pa_home_col:
+        st.markdown(f"**🏠 {home_team}**")
+        home_key_avail = st.slider(
+            "Key players available (0 = all injured, 11 = full squad)",
+            min_value=0, max_value=11, value=11, key="home_key_avail",
+        )
+        home_top_fit = st.radio(
+            "Top scorer fit?",
+            options=[1, 0],
+            format_func=lambda x: "✅ Fit & available" if x == 1 else "❌ Injured / Suspended",
+            horizontal=True,
+            key="home_top_fit",
+        )
+
+    with pa_away_col:
+        st.markdown(f"**✈️ {away_team}**")
+        away_key_avail = st.slider(
+            "Key players available (0 = all injured, 11 = full squad)",
+            min_value=0, max_value=11, value=11, key="away_key_avail",
+        )
+        away_top_fit = st.radio(
+            "Top scorer fit?",
+            options=[1, 0],
+            format_func=lambda x: "✅ Fit & available" if x == 1 else "❌ Injured / Suspended",
+            horizontal=True,
+            key="away_top_fit",
+        )
+
+    st.divider()
+
     # ------------------------------------------------------------ Predict button
     same_team = home_team == away_team
     if same_team:
@@ -815,9 +918,20 @@ def main() -> None:
     # -------------------------------------------------------- Results display
     if predict_clicked and not same_team:
         with st.spinner("Computing features and running prediction..."):
-            prob_h, prob_d, prob_a = predict(home_team, away_team, df)
+            prob_h, prob_d, prob_a = predict(
+                home_team, away_team, df,
+                home_key_avail=home_key_avail,
+                away_key_avail=away_key_avail,
+                home_top_fit=home_top_fit,
+                away_top_fit=away_top_fit,
+            )
             reference_date = df["Date"].max() + pd.Timedelta(days=7)
             features = _compute_inference_features(df, home_team, away_team, reference_date)
+            # Store the player availability in features for display in tabs
+            features["home_key_players_available"] = home_key_avail
+            features["away_key_players_available"] = away_key_avail
+            features["home_top_scorer_fit"] = home_top_fit
+            features["away_top_scorer_fit"] = away_top_fit
 
         probs = {"H": prob_h, "D": prob_d, "A": prob_a}
         predicted = max(probs, key=probs.get)

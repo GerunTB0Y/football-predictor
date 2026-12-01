@@ -7,6 +7,12 @@ Generates a realistic synthetic Premier League match dataset covering 10 seasons
 
 The script uses seeded random number generation so results are reproducible.
 
+Player availability columns added (v2):
+  home_key_players_available  : number of key outfield players available (0–11)
+  away_key_players_available  : number of key outfield players available (0–11)
+  home_top_scorer_fit         : 1 if the home team's top scorer is fit, 0 if injured/suspended
+  away_top_scorer_fit         : 1 if the away team's top scorer is fit, 0 if injured/suspended
+
 Usage:
     python data/create_sample_dataset.py
 
@@ -15,7 +21,6 @@ Outputs:
 """
 
 import pathlib
-import random
 import numpy as np
 import pandas as pd
 
@@ -100,7 +105,22 @@ def generate_season(
         matchday = round_idx // fixtures_per_round
         match_date = matchday_dates[min(matchday, 37)]
 
-        hg, ag = _simulate_match(strengths[home], strengths[away], rng)
+        # --- Player availability ------------------------------------------
+        # Key players available: 11 minus injuries/suspensions (0–3 missing)
+        home_missing = int(rng.integers(0, 4))   # 0, 1, 2, or 3 key players out
+        away_missing = int(rng.integers(0, 4))
+        home_key_avail = 11 - home_missing
+        away_key_avail = 11 - away_missing
+
+        # Top scorer fit: ~85% chance they play (injury/suspension ~15%)
+        home_top_fit = int(rng.random() > 0.15)
+        away_top_fit = int(rng.random() > 0.15)
+
+        # Player availability slightly adjusts effective strength
+        home_str_adj = strengths[home] - home_missing * 1.5 - (1 - home_top_fit) * 3.0
+        away_str_adj = strengths[away] - away_missing * 1.5 - (1 - away_top_fit) * 3.0
+
+        hg, ag = _simulate_match(home_str_adj, away_str_adj, rng)
         if hg > ag:
             result = "H"
         elif hg < ag:
@@ -113,9 +133,13 @@ def generate_season(
             "Date": match_date,
             "HomeTeam": home,
             "AwayTeam": away,
-            "FTHG": hg,   # Full-Time Home Goals
-            "FTAG": ag,   # Full-Time Away Goals
-            "FTR": result,  # Full-Time Result: H / D / A
+            "FTHG": hg,
+            "FTAG": ag,
+            "FTR": result,
+            "home_key_players_available": home_key_avail,
+            "away_key_players_available": away_key_avail,
+            "home_top_scorer_fit":        home_top_fit,
+            "away_top_scorer_fit":        away_top_fit,
         })
 
     return pd.DataFrame(rows)
