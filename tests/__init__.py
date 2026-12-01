@@ -1,0 +1,1 @@
+# Football Predictor — tests package

@@ -1,0 +1,12 @@
+# Rename to .gitignore
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+data/processed/
+models/*.joblib
+models/*.pkl
+models/*.png
+.streamlit/
+.pytest_cache/

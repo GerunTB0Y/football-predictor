@@ -1,0 +1,7 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+data/processed/
+.pytest_cache/

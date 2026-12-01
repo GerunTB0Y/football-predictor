@@ -1,0 +1,7 @@
+# Runtime dependencies (Streamlit Cloud deployment)
+pandas>=2.2,<4.0
+scikit-learn>=1.5,<2.0
+joblib>=1.4,<2.0
+streamlit>=1.36,<2.0
+matplotlib>=3.9,<4.0
+numpy>=1.26,<3.0
