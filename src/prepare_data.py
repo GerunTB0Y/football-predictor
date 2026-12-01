@@ -127,9 +127,8 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
     df["Date"] = pd.to_datetime(df["Date"])
     df = df.sort_values("Date").reset_index(drop=True)
 
-    # Pre-allocate computed feature columns with NaN
-    # (player availability columns are read directly from the CSV — not computed)
-    computed_feature_cols = [
+    # Pre-allocate output columns
+    feature_cols = [
         "home_form", "away_form", "form_diff",
         "home_home_record", "away_away_record",
         "h2h_home_wins", "h2h_draws",
@@ -137,22 +136,8 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         "home_goals_scored_avg", "home_goals_conceded_avg",
         "away_goals_scored_avg", "away_goals_conceded_avg",
     ]
-    for col in computed_feature_cols:
+    for col in feature_cols:
         df[col] = np.nan
-
-    # Player availability — carried directly from the raw CSV row.
-    # If not present (old dataset without these columns), fill with defaults.
-    player_avail_cols = [
-        "home_key_players_available", "away_key_players_available",
-        "home_top_scorer_fit", "away_top_scorer_fit",
-    ]
-    for col in player_avail_cols:
-        if col not in df.columns:
-            # Default: all players available (no injury/suspension info)
-            if "top_scorer" in col:
-                df[col] = 1
-            else:
-                df[col] = 11
 
     for idx in range(len(df)):
         match = df.iloc[idx]
@@ -260,10 +245,6 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         df.at[idx, "away_rest_days"] = away_rest
         if not (np.isnan(home_rest) or np.isnan(away_rest)):  # type: ignore[arg-type]
             df.at[idx, "rest_diff"] = home_rest - away_rest  # type: ignore[operator]
-
-        # --- Player availability (read directly from CSV row) ----------------
-        for col in player_avail_cols:
-            df.at[idx, col] = match[col]
 
     return df
 

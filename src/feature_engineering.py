@@ -73,11 +73,6 @@ FEATURE_COLS = [
     "home_goals_conceded_avg",
     "away_goals_scored_avg",
     "away_goals_conceded_avg",
-    # Player availability features
-    "home_key_players_available",
-    "away_key_players_available",
-    "home_top_scorer_fit",
-    "away_top_scorer_fit",
 ]
 
 TARGET_COL = "result"   # 'H', 'D', or 'A'
