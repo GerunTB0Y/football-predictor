@@ -67,7 +67,11 @@ This downloads every Premier League result since 2005/06 from
 [football-data.co.uk](https://www.football-data.co.uk/) into
 `data/premier_league.csv`, and every Premier League manager spell from
 Wikipedia's *List of Premier League managers* into `data/managers.csv`.
-Then re-run Modules 1–4 below to retrain the model.
+It also downloads each current club's first-team squad from its Wikipedia
+page into `data/squads.csv`, with every player's detailed position, league
+appearances for the club and international caps from their own Wikipedia
+article (`--squads` refreshes only the squads; it takes a few minutes because
+it pauses between requests). Then re-run Modules 1–4 below to retrain the model.
 
 ---
 
@@ -154,7 +158,9 @@ Football Predictor/
 ├── data/
 │   ├── premier_league.csv           # Real results since 2005/06 (football-data.co.uk)
 │   ├── managers.csv                 # Manager spells with dates (Wikipedia)
-│   ├── download_data.py             # Downloads/refreshes the two files above
+│   ├── squads.csv                   # Current first-team squads (Wikipedia)
+│   ├── manager_tactics.csv          # Managers' usual formation and style (hand-written)
+│   ├── download_data.py             # Downloads/refreshes the results, managers and squads
 │   ├── create_sample_dataset.py     # Old synthetic dataset generator (no longer used)
 │   └── processed/                   # Generated CSV splits (gitignored)
 ├── requirements.txt
@@ -242,3 +248,13 @@ them on the Coaches tab for context.
   cards and goals per game under the current manager, compared with the league
   average over the last three seasons (from the match statistics in
   `data/premier_league.csv`). Shown once a manager has at least 5 league games.
+
+### Squads and starting XI
+
+The Squad tab uses the real current squads in `data/squads.csv`. It suggests a
+starting XI by fitting players to the formation's positions (goalkeeper,
+centre-back, full-back, wing-back, holding, central and attacking midfielder,
+winger, striker), preferring the more established player (appearances for the
+club plus international caps). Wikipedia does not say who actually starts, so
+the formation and XI can be changed. Injuries are not in the data: mark
+unavailable players and the best-fitting available player replaces each one.

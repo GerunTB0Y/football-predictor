@@ -68,382 +68,130 @@ from prepare_data import (  # noqa: E402
 
 
 # ---------------------------------------------------------------------------
-# Player Squad Data — synthetic but realistic rosters per team
+# Squads — current first-team squads from data/squads.csv
 # ---------------------------------------------------------------------------
+# Downloaded from each club's Wikipedia page by `python data/download_data.py
+# --squads`, with each player's detailed position from their own Wikipedia
+# article. Injuries are not in the data; mark them in the Squad tab.
 
-# Each team has 11 players with position, name, shirt number.
-# Last-match stats and availability are generated deterministically per team
-# so they are consistent within a session but vary per team.
+SQUADS_FILE = ROOT / "data" / "squads.csv"
 
-TEAM_SQUADS: dict[str, list[dict]] = {
-    "Arsenal": [
-        {"no": 1,  "name": "David Raya",         "pos": "GK"},
-        {"no": 4,  "name": "Ben White",           "pos": "DEF"},
-        {"no": 6,  "name": "Gabriel Magalhães",   "pos": "DEF"},
-        {"no": 35, "name": "Oleksandr Zinchenko", "pos": "DEF"},
-        {"no": 2,  "name": "William Saliba",      "pos": "DEF"},
-        {"no": 29, "name": "Kai Havertz",         "pos": "MID"},
-        {"no": 8,  "name": "Martin Ødegaard",     "pos": "MID"},
-        {"no": 41, "name": "Declan Rice",         "pos": "MID"},
-        {"no": 7,  "name": "Bukayo Saka",         "pos": "FWD"},
-        {"no": 11, "name": "Gabriel Martinelli",  "pos": "FWD"},
-        {"no": 9,  "name": "Gabriel Jesus",       "pos": "FWD"},
-    ],
-    "Aston Villa": [
-        {"no": 1,  "name": "Emiliano Martínez",  "pos": "GK"},
-        {"no": 5,  "name": "Tyrone Mings",        "pos": "DEF"},
-        {"no": 3,  "name": "Lucas Digne",         "pos": "DEF"},
-        {"no": 15, "name": "Ezri Konsa",          "pos": "DEF"},
-        {"no": 2,  "name": "Matty Cash",          "pos": "DEF"},
-        {"no": 7,  "name": "John McGinn",         "pos": "MID"},
-        {"no": 8,  "name": "Douglas Luiz",        "pos": "MID"},
-        {"no": 41, "name": "Youri Tielemans",     "pos": "MID"},
-        {"no": 11, "name": "Leon Bailey",        "pos": "FWD"},
-        {"no": 10, "name": "Emiliano Buendía",    "pos": "FWD"},
-        {"no": 9,  "name": "Ollie Watkins",       "pos": "FWD"},
-    ],
-    "Bournemouth": [
-        {"no": 1,  "name": "Neto",                "pos": "GK"},
-        {"no": 5,  "name": "Lloyd Kelly",         "pos": "DEF"},
-        {"no": 3,  "name": "Milos Kerkez",        "pos": "DEF"},
-        {"no": 6,  "name": "Chris Mepham",        "pos": "DEF"},
-        {"no": 2,  "name": "Adam Smith",          "pos": "DEF"},
-        {"no": 8,  "name": "Philip Billing",      "pos": "MID"},
-        {"no": 4,  "name": "Lewis Cook",          "pos": "MID"},
-        {"no": 14, "name": "Ryan Christie",       "pos": "MID"},
-        {"no": 7,  "name": "Marcus Tavernier",    "pos": "FWD"},
-        {"no": 10, "name": "Dango Ouattara",      "pos": "FWD"},
-        {"no": 9,  "name": "Dominic Solanke",     "pos": "FWD"},
-    ],
-    "Brentford": [
-        {"no": 1,  "name": "Mark Flekken",        "pos": "GK"},
-        {"no": 5,  "name": "Ethan Pinnock",       "pos": "DEF"},
-        {"no": 3,  "name": "Rico Henry",          "pos": "DEF"},
-        {"no": 6,  "name": "Ben Mee",             "pos": "DEF"},
-        {"no": 2,  "name": "Kristoffer Ajer",     "pos": "DEF"},
-        {"no": 8,  "name": "Mathias Jensen",      "pos": "MID"},
-        {"no": 4,  "name": "Christian Nørgaard",  "pos": "MID"},
-        {"no": 19, "name": "Josh Dasilva",        "pos": "MID"},
-        {"no": 7,  "name": "Sergi Canós",         "pos": "FWD"},
-        {"no": 10, "name": "Bryan Mbeumo",        "pos": "FWD"},
-        {"no": 9,  "name": "Ivan Toney",          "pos": "FWD"},
-    ],
-    "Brighton": [
-        {"no": 1,  "name": "Jason Steele",        "pos": "GK"},
-        {"no": 5,  "name": "Lewis Dunk",          "pos": "DEF"},
-        {"no": 3,  "name": "Pervis Estupiñán",    "pos": "DEF"},
-        {"no": 6,  "name": "Adam Webster",        "pos": "DEF"},
-        {"no": 2,  "name": "Tariq Lamptey",       "pos": "DEF"},
-        {"no": 8,  "name": "Billy Gilmour",       "pos": "MID"},
-        {"no": 4,  "name": "Pascal Groß",         "pos": "MID"},
-        {"no": 20, "name": "Carlos Baleba",       "pos": "MID"},
-        {"no": 7,  "name": "Kaoru Mitoma",        "pos": "FWD"},
-        {"no": 10, "name": "Solly March",         "pos": "FWD"},
-        {"no": 9,  "name": "Danny Welbeck",       "pos": "FWD"},
-    ],
-    "Burnley": [
-        {"no": 1,  "name": "James Trafford",      "pos": "GK"},
-        {"no": 5,  "name": "Jordan Beyer",        "pos": "DEF"},
-        {"no": 3,  "name": "Charlie Taylor",      "pos": "DEF"},
-        {"no": 6,  "name": "Dara O'Shea",         "pos": "DEF"},
-        {"no": 2,  "name": "Connor Roberts",      "pos": "DEF"},
-        {"no": 8,  "name": "Josh Cullen",         "pos": "MID"},
-        {"no": 4,  "name": "Jack Cork",           "pos": "MID"},
-        {"no": 14, "name": "Sander Berge",        "pos": "MID"},
-        {"no": 7,  "name": "Anass Zaroury",       "pos": "FWD"},
-        {"no": 10, "name": "Manuel Benson",       "pos": "FWD"},
-        {"no": 9,  "name": "Lyle Foster",         "pos": "FWD"},
-    ],
-    "Chelsea": [
-        {"no": 1,  "name": "Robert Sánchez",      "pos": "GK"},
-        {"no": 5,  "name": "Benoit Badiashile",   "pos": "DEF"},
-        {"no": 3,  "name": "Ben Chilwell",        "pos": "DEF"},
-        {"no": 6,  "name": "Thiago Silva",        "pos": "DEF"},
-        {"no": 2,  "name": "Reece James",         "pos": "DEF"},
-        {"no": 8,  "name": "Enzo Fernández",      "pos": "MID"},
-        {"no": 25, "name": "Moisés Caicedo",      "pos": "MID"},
-        {"no": 14, "name": "Conor Gallagher",     "pos": "MID"},
-        {"no": 7,  "name": "Raheem Sterling",     "pos": "FWD"},
-        {"no": 10, "name": "Mykhailo Mudryk",     "pos": "FWD"},
-        {"no": 9,  "name": "Nicolas Jackson",     "pos": "FWD"},
-    ],
-    "Crystal Palace": [
-        {"no": 1,  "name": "Sam Johnstone",       "pos": "GK"},
-        {"no": 5,  "name": "Marc Guéhi",          "pos": "DEF"},
-        {"no": 3,  "name": "Tyrick Mitchell",     "pos": "DEF"},
-        {"no": 6,  "name": "Joachim Andersen",    "pos": "DEF"},
-        {"no": 2,  "name": "Daniel Muñoz",        "pos": "DEF"},
-        {"no": 8,  "name": "Will Hughes",         "pos": "MID"},
-        {"no": 4,  "name": "Cheick Doucouré",     "pos": "MID"},
-        {"no": 14, "name": "Jefferson Lerma",     "pos": "MID"},
-        {"no": 7,  "name": "Michael Olise",       "pos": "FWD"},
-        {"no": 10, "name": "Eberechi Eze",        "pos": "FWD"},
-        {"no": 9,  "name": "Jean-Philippe Mateta","pos": "FWD"},
-    ],
-    "Everton": [
-        {"no": 1,  "name": "Jordan Pickford",     "pos": "GK"},
-        {"no": 5,  "name": "Michael Keane",       "pos": "DEF"},
-        {"no": 3,  "name": "Vitaliy Mykolenko",   "pos": "DEF"},
-        {"no": 6,  "name": "James Tarkowski",     "pos": "DEF"},
-        {"no": 2,  "name": "Séamus Coleman",      "pos": "DEF"},
-        {"no": 8,  "name": "Amadou Onana",        "pos": "MID"},
-        {"no": 4,  "name": "Idrissa Gueye",       "pos": "MID"},
-        {"no": 14, "name": "James Garner",        "pos": "MID"},
-        {"no": 7,  "name": "Dwight McNeil",       "pos": "FWD"},
-        {"no": 10, "name": "Abdoulaye Doucouré",  "pos": "FWD"},
-        {"no": 9,  "name": "Dominic Calvert-Lewin","pos": "FWD"},
-    ],
-    "Fulham": [
-        {"no": 1,  "name": "Bernd Leno",          "pos": "GK"},
-        {"no": 5,  "name": "Tim Ream",            "pos": "DEF"},
-        {"no": 3,  "name": "Antonee Robinson",    "pos": "DEF"},
-        {"no": 6,  "name": "Tosin Adarabioyo",    "pos": "DEF"},
-        {"no": 2,  "name": "Kenny Tete",          "pos": "DEF"},
-        {"no": 8,  "name": "João Palhinha",       "pos": "MID"},
-        {"no": 4,  "name": "Harrison Reed",       "pos": "MID"},
-        {"no": 14, "name": "Andreas Pereira",     "pos": "MID"},
-        {"no": 7,  "name": "Harry Wilson",        "pos": "FWD"},
-        {"no": 10, "name": "Bobby De Cordova-Reid","pos": "FWD"},
-        {"no": 9,  "name": "Aleksandar Mitrović", "pos": "FWD"},
-    ],
-    "Leeds United": [
-        {"no": 1,  "name": "Illan Meslier",       "pos": "GK"},
-        {"no": 5,  "name": "Robin Koch",          "pos": "DEF"},
-        {"no": 3,  "name": "Junior Firpo",        "pos": "DEF"},
-        {"no": 6,  "name": "Liam Cooper",         "pos": "DEF"},
-        {"no": 2,  "name": "Luke Ayling",         "pos": "DEF"},
-        {"no": 8,  "name": "Adam Forshaw",        "pos": "MID"},
-        {"no": 4,  "name": "Kalvin Phillips",     "pos": "MID"},
-        {"no": 14, "name": "Mateusz Klich",       "pos": "MID"},
-        {"no": 7,  "name": "Jack Harrison",       "pos": "FWD"},
-        {"no": 10, "name": "Rodrigo Moreno",      "pos": "FWD"},
-        {"no": 9,  "name": "Patrick Bamford",     "pos": "FWD"},
-    ],
-    "Leicester City": [
-        {"no": 1,  "name": "Danny Ward",          "pos": "GK"},
-        {"no": 5,  "name": "Jonny Evans",         "pos": "DEF"},
-        {"no": 3,  "name": "Luke Thomas",         "pos": "DEF"},
-        {"no": 6,  "name": "Wout Faes",           "pos": "DEF"},
-        {"no": 2,  "name": "Ricardo Pereira",     "pos": "DEF"},
-        {"no": 8,  "name": "Wilfred Ndidi",       "pos": "MID"},
-        {"no": 4,  "name": "Boubakary Soumaré",   "pos": "MID"},
-        {"no": 22, "name": "Kiernan Dewsbury-Hall","pos": "MID"},
-        {"no": 7,  "name": "Harvey Barnes",       "pos": "FWD"},
-        {"no": 10, "name": "Kelechi Iheanacho",   "pos": "FWD"},
-        {"no": 9,  "name": "Jamie Vardy",         "pos": "FWD"},
-    ],
-    "Liverpool": [
-        {"no": 1,  "name": "Alisson Becker",      "pos": "GK"},
-        {"no": 5,  "name": "Ibrahima Konaté",     "pos": "DEF"},
-        {"no": 3,  "name": "Andrew Robertson",    "pos": "DEF"},
-        {"no": 6,  "name": "Virgil van Dijk",     "pos": "DEF"},
-        {"no": 66, "name": "Trent Alexander-Arnold","pos": "DEF"},
-        {"no": 8,  "name": "Harvey Elliott",      "pos": "MID"},
-        {"no": 4,  "name": "Thiago Alcântara",    "pos": "MID"},
-        {"no": 10, "name": "Alexis Mac Allister", "pos": "MID"},
-        {"no": 7,  "name": "Luis Díaz",           "pos": "FWD"},
-        {"no": 11, "name": "Mohamed Salah",       "pos": "FWD"},
-        {"no": 9,  "name": "Darwin Núñez",        "pos": "FWD"},
-    ],
-    "Manchester City": [
-        {"no": 31, "name": "Ederson",             "pos": "GK"},
-        {"no": 5,  "name": "John Stones",         "pos": "DEF"},
-        {"no": 3,  "name": "Rúben Dias",          "pos": "DEF"},
-        {"no": 25, "name": "Manuel Akanji",       "pos": "DEF"},
-        {"no": 2,  "name": "Kyle Walker",         "pos": "DEF"},
-        {"no": 8,  "name": "Mateo Kovačić",       "pos": "MID"},
-        {"no": 4,  "name": "Kevin De Bruyne",     "pos": "MID"},
-        {"no": 16, "name": "Rodri",               "pos": "MID"},
-        {"no": 7,  "name": "Phil Foden",          "pos": "FWD"},
-        {"no": 10, "name": "Bernardo Silva",      "pos": "FWD"},
-        {"no": 9,  "name": "Erling Haaland",      "pos": "FWD"},
-    ],
-    "Manchester United": [
-        {"no": 1,  "name": "André Onana",         "pos": "GK"},
-        {"no": 5,  "name": "Harry Maguire",       "pos": "DEF"},
-        {"no": 3,  "name": "Luke Shaw",           "pos": "DEF"},
-        {"no": 6,  "name": "Lisandro Martínez",   "pos": "DEF"},
-        {"no": 2,  "name": "Diogo Dalot",         "pos": "DEF"},
-        {"no": 8,  "name": "Bruno Fernandes",     "pos": "MID"},
-        {"no": 4,  "name": "Scott McTominay",     "pos": "MID"},
-        {"no": 14, "name": "Christian Eriksen",   "pos": "MID"},
-        {"no": 7,  "name": "Jadon Sancho",        "pos": "FWD"},
-        {"no": 10, "name": "Marcus Rashford",     "pos": "FWD"},
-        {"no": 9,  "name": "Rasmus Højlund",      "pos": "FWD"},
-    ],
-    "Newcastle United": [
-        {"no": 1,  "name": "Nick Pope",           "pos": "GK"},
-        {"no": 5,  "name": "Fabian Schär",        "pos": "DEF"},
-        {"no": 3,  "name": "Dan Burn",            "pos": "DEF"},
-        {"no": 6,  "name": "Sven Botman",         "pos": "DEF"},
-        {"no": 2,  "name": "Kieran Trippier",     "pos": "DEF"},
-        {"no": 8,  "name": "Joelinton",           "pos": "MID"},
-        {"no": 4,  "name": "Bruno Guimarães",     "pos": "MID"},
-        {"no": 14, "name": "Sean Longstaff",      "pos": "MID"},
-        {"no": 7,  "name": "Jacob Murphy",        "pos": "FWD"},
-        {"no": 10, "name": "Anthony Gordon",      "pos": "FWD"},
-        {"no": 9,  "name": "Alexander Isak",      "pos": "FWD"},
-    ],
-    "Nottingham Forest": [
-        {"no": 1,  "name": "Matt Turner",         "pos": "GK"},
-        {"no": 5,  "name": "Joe Worrall",         "pos": "DEF"},
-        {"no": 3,  "name": "Harry Toffolo",       "pos": "DEF"},
-        {"no": 6,  "name": "Scott McKenna",       "pos": "DEF"},
-        {"no": 2,  "name": "Neco Williams",       "pos": "DEF"},
-        {"no": 8,  "name": "Ryan Yates",          "pos": "MID"},
-        {"no": 4,  "name": "Orel Mangala",        "pos": "MID"},
-        {"no": 14, "name": "Morgan Gibbs-White",  "pos": "MID"},
-        {"no": 7,  "name": "Callum Hudson-Odoi",  "pos": "FWD"},
-        {"no": 10, "name": "Brennan Johnson",     "pos": "FWD"},
-        {"no": 9,  "name": "Chris Wood",          "pos": "FWD"},
-    ],
-    "Southampton": [
-        {"no": 1,  "name": "Gavin Bazunu",        "pos": "GK"},
-        {"no": 5,  "name": "Jan Bednarek",        "pos": "DEF"},
-        {"no": 3,  "name": "Romain Perraud",      "pos": "DEF"},
-        {"no": 6,  "name": "Duje Caleta-Car",     "pos": "DEF"},
-        {"no": 2,  "name": "Kyle Walker-Peters",  "pos": "DEF"},
-        {"no": 8,  "name": "Ibrahima Diallo",     "pos": "MID"},
-        {"no": 4,  "name": "James Ward-Prowse",   "pos": "MID"},
-        {"no": 14, "name": "Stuart Armstrong",    "pos": "MID"},
-        {"no": 7,  "name": "Sékou Mara",          "pos": "FWD"},
-        {"no": 10, "name": "Che Adams",           "pos": "FWD"},
-        {"no": 9,  "name": "Adam Armstrong",      "pos": "FWD"},
-    ],
-    "Tottenham": [
-        {"no": 1,  "name": "Guglielmo Vicario",   "pos": "GK"},
-        {"no": 5,  "name": "Cristian Romero",     "pos": "DEF"},
-        {"no": 3,  "name": "Destiny Udogie",      "pos": "DEF"},
-        {"no": 6,  "name": "Micky van de Ven",    "pos": "DEF"},
-        {"no": 2,  "name": "Pedro Porro",         "pos": "DEF"},
-        {"no": 8,  "name": "Yves Bissouma",       "pos": "MID"},
-        {"no": 4,  "name": "Pape Matar Sarr",     "pos": "MID"},
-        {"no": 10, "name": "James Maddison",      "pos": "MID"},
-        {"no": 7,  "name": "Heung-min Son",       "pos": "FWD"},
-        {"no": 21, "name": "Dejan Kulusevski",    "pos": "FWD"},
-        {"no": 9,  "name": "Richarlison",         "pos": "FWD"},
-    ],
-    "West Ham": [
-        {"no": 1,  "name": "Lukasz Fabianski",    "pos": "GK"},
-        {"no": 5,  "name": "Kurt Zouma",          "pos": "DEF"},
-        {"no": 3,  "name": "Aaron Cresswell",     "pos": "DEF"},
-        {"no": 6,  "name": "Nayef Aguerd",        "pos": "DEF"},
-        {"no": 2,  "name": "Ben Johnson",         "pos": "DEF"},
-        {"no": 8,  "name": "Tomáš Souček",        "pos": "MID"},
-        {"no": 19, "name": "Edson Álvarez",       "pos": "MID"},
-        {"no": 14, "name": "Said Benrahma",       "pos": "MID"},
-        {"no": 7,  "name": "Jarrod Bowen",        "pos": "FWD"},
-        {"no": 10, "name": "Lucas Paquetá",       "pos": "FWD"},
-        {"no": 9,  "name": "Michail Antonio",     "pos": "FWD"},
-    ],
+_STATUS_FIT = "✅ Available"
+
+# Broad Wikipedia position -> the app's four groups
+_BROAD = {"GK": "GK", "DF": "DEF", "MF": "MID", "FW": "FWD"}
+
+ROLE_NAMES = {
+    "GK": "Goalkeeper", "CB": "Centre-back", "FB": "Full-back", "WB": "Wing-back",
+    "DM": "Defensive midfielder", "CM": "Central midfielder", "AM": "Attacking midfielder",
+    "W": "Winger", "ST": "Striker",
 }
 
-# Substitutes' bench: 7 per team (1 GK, 2 DEF, 2 MID, 2 FWD) as (shirt no, name, position).
-# The Premier League allows 9 substitutes; 7 keeps the view compact.
-TEAM_BENCH: dict[str, list[tuple[int, str, str]]] = {
-    "Arsenal": [(32, "Aaron Ramsdale", "GK"), (15, "Jakub Kiwior", "DEF"), (18, "Takehiro Tomiyasu", "DEF"),
-                (5, "Thomas Partey", "MID"), (20, "Jorginho", "MID"), (19, "Leandro Trossard", "FWD"),
-                (14, "Eddie Nketiah", "FWD")],
-    "Aston Villa": [(25, "Robin Olsen", "GK"), (14, "Pau Torres", "DEF"), (18, "Álex Moreno", "DEF"),
-                    (44, "Boubacar Kamara", "MID"), (21, "Jacob Ramsey", "MID"), (19, "Moussa Diaby", "FWD"),
-                    (24, "Jhon Durán", "FWD")],
-    "Bournemouth": [(42, "Mark Travers", "GK"), (27, "Illia Zabarnyi", "DEF"), (25, "Marcos Senesi", "DEF"),
-                    (12, "Tyler Adams", "MID"), (29, "Alex Scott", "MID"), (19, "Justin Kluivert", "FWD"),
-                    (24, "Antoine Semenyo", "FWD")],
-    "Brentford": [(22, "Thomas Strakosha", "GK"), (33, "Nathan Collins", "DEF"), (30, "Mads Roerslev", "DEF"),
-                  (27, "Vitaly Janelt", "MID"), (15, "Frank Onyeka", "MID"), (11, "Yoane Wissa", "FWD"),
-                  (23, "Keane Lewis-Potter", "FWD")],
-    "Brighton": [(23, "Bart Verbruggen", "GK"), (29, "Jan Paul van Hecke", "DEF"), (34, "Joël Veltman", "DEF"),
-                 (15, "Jakub Moder", "MID"), (18, "James Milner", "MID"), (28, "Evan Ferguson", "FWD"),
-                 (19, "João Pedro", "FWD")],
-    "Burnley": [(49, "Arijanet Muric", "GK"), (28, "Ameen Al-Dakhil", "DEF"), (22, "Vitinho", "DEF"),
-                (18, "Josh Brownhill", "MID"), (21, "Aaron Ramsey", "MID"), (30, "Luca Koleosho", "FWD"),
-                (25, "Zeki Amdouni", "FWD")],
-    "Chelsea": [(28, "Đorđe Petrović", "GK"), (26, "Levi Colwill", "DEF"), (27, "Malo Gusto", "DEF"),
-                (20, "Cole Palmer", "MID"), (45, "Roméo Lavia", "MID"), (18, "Christopher Nkunku", "FWD"),
-                (11, "Noni Madueke", "FWD")],
-    "Crystal Palace": [(30, "Dean Henderson", "GK"), (26, "Chris Richards", "DEF"), (17, "Nathaniel Clyne", "DEF"),
-                       (29, "Naouirou Ahamada", "MID"), (44, "Jairo Riedewald", "MID"), (19, "Jordan Ayew", "FWD"),
-                       (22, "Odsonne Édouard", "FWD")],
-    "Everton": [(12, "João Virgínia", "GK"), (22, "Ben Godfrey", "DEF"), (18, "Ashley Young", "DEF"),
-                (21, "André Gomes", "MID"), (26, "Tom Davies", "MID"), (11, "Arnaut Danjuma", "FWD"),
-                (19, "Beto", "FWD")],
-    "Fulham": [(30, "Marek Rodák", "GK"), (31, "Issa Diop", "DEF"), (33, "Calvin Bassey", "DEF"),
-               (25, "Tom Cairney", "MID"), (28, "Saša Lukić", "MID"), (20, "Willian", "FWD"),
-               (17, "Raúl Jiménez", "FWD")],
-    "Leeds United": [(13, "Joel Robles", "GK"), (21, "Pascal Struijk", "DEF"), (25, "Rasmus Kristensen", "DEF"),
-                     (18, "Marc Roca", "MID"), (11, "Brenden Aaronson", "MID"), (29, "Willy Gnonto", "FWD"),
-                     (24, "Georginio Rutter", "FWD")],
-    "Leicester City": [(30, "Mads Hermansen", "GK"), (23, "Jannik Vestergaard", "DEF"), (18, "James Justin", "DEF"),
-                       (28, "Harry Winks", "MID"), (26, "Dennis Praet", "MID"), (17, "Stephy Mavididi", "FWD"),
-                       (20, "Patson Daka", "FWD")],
-    "Liverpool": [(62, "Caoimhín Kelleher", "GK"), (2, "Joe Gomez", "DEF"), (21, "Kostas Tsimikas", "DEF"),
-                  (17, "Curtis Jones", "MID"), (19, "Dominik Szoboszlai", "MID"), (18, "Cody Gakpo", "FWD"),
-                  (20, "Diogo Jota", "FWD")],
-    "Manchester City": [(18, "Stefan Ortega", "GK"), (6, "Nathan Aké", "DEF"), (24, "Joško Gvardiol", "DEF"),
-                        (27, "Matheus Nunes", "MID"), (82, "Rico Lewis", "MID"), (11, "Jack Grealish", "FWD"),
-                        (19, "Julián Álvarez", "FWD")],
-    "Manchester United": [(22, "Altay Bayındır", "GK"), (19, "Raphaël Varane", "DEF"), (23, "Victor Lindelöf", "DEF"),
-                          (18, "Casemiro", "MID"), (27, "Mason Mount", "MID"), (17, "Alejandro Garnacho", "FWD"),
-                          (21, "Antony", "FWD")],
-    "Newcastle United": [(22, "Martin Dúbravka", "GK"), (16, "Jamaal Lascelles", "DEF"), (21, "Tino Livramento", "DEF"),
-                         (18, "Sandro Tonali", "MID"), (28, "Joe Willock", "MID"), (19, "Callum Wilson", "FWD"),
-                         (24, "Miguel Almirón", "FWD")],
-    "Nottingham Forest": [(33, "Odysseas Vlachodimos", "GK"), (40, "Murillo", "DEF"), (43, "Ola Aina", "DEF"),
-                          (28, "Danilo", "MID"), (26, "Ibrahim Sangaré", "MID"), (19, "Taiwo Awoniyi", "FWD"),
-                          (21, "Anthony Elanga", "FWD")],
-    "Southampton": [(13, "Alex McCarthy", "GK"), (25, "Jack Stephens", "DEF"), (21, "Taylor Harwood-Bellis", "DEF"),
-                    (24, "Flynn Downes", "MID"), (16, "Will Smallbone", "MID"), (23, "Samuel Edozie", "FWD"),
-                    (20, "Kamaldeen Sulemana", "FWD")],
-    "Tottenham": [(20, "Fraser Forster", "GK"), (33, "Ben Davies", "DEF"), (12, "Emerson Royal", "DEF"),
-                  (30, "Rodrigo Bentancur", "MID"), (18, "Giovani Lo Celso", "MID"), (16, "Timo Werner", "FWD"),
-                  (27, "Manor Solomon", "FWD")],
-    "West Ham": [(23, "Alphonse Areola", "GK"), (15, "Konstantinos Mavropanos", "DEF"), (25, "Vladimír Coufal", "DEF"),
-                 (24, "Mohammed Kudus", "MID"), (18, "Pablo Fornals", "MID"), (21, "Danny Ings", "FWD"),
-                 (11, "Maxwel Cornet", "FWD")],
+# How well a player's role fits a pitch slot: (player role, cost). 0 = natural.
+_SLOT_ACCEPTS = {
+    "GK": [("GK", 0)],
+    "CB": [("CB", 0), ("FB", 2), ("DM", 3)],
+    "FB": [("FB", 0), ("CB", 2), ("W", 3)],
+    "WB": [("FB", 0), ("W", 1), ("CM", 3)],
+    "DM": [("DM", 0), ("CM", 1), ("CB", 3)],
+    "CM": [("CM", 0), ("DM", 1), ("AM", 1)],
+    "AM": [("AM", 0), ("CM", 1), ("W", 1), ("ST", 2)],
+    "W":  [("W", 0), ("AM", 1), ("ST", 2), ("FB", 4)],
+    "ST": [("ST", 0), ("W", 2), ("AM", 2)],
 }
-
-# Status options
-_STATUS_FIT        = "✅ Fit"
-_STATUS_INJURED    = "🤕 Injured"
-_STATUS_SUSPENDED  = "🟥 Suspended"
-_STATUS_DOUBTFUL   = "⚠️ Doubtful"
+NO_FIT = 99
 
 
-def _get_squad_data(team: str, seed: int) -> list[dict]:
-    """Return player list with deterministic last-match stats and default availability."""
-    rng = random.Random(seed)
-    starters = [dict(p, role="XI") for p in TEAM_SQUADS.get(team, [])]
-    bench = [{"no": n, "name": name, "pos": pos, "role": "Bench"}
-             for n, name, pos in TEAM_BENCH.get(team, [])]
-    result = []
-    for p in starters + bench:
-        pos = p["pos"]
-        # Realistic rating range per position (substitutes slightly lower)
-        base = {"GK": 6.5, "DEF": 6.5, "MID": 6.8, "FWD": 7.0}[pos]
-        if p["role"] == "Bench":
-            base -= 0.4
-        rating = round(rng.uniform(base - 1.0, base + 2.0), 1)
-        rating = min(10.0, max(4.0, rating))
-        # Goals and assists more likely for FWD/MID
-        goals   = rng.choices([0, 1, 2], weights=[70, 22, 8])[0] if pos in ("FWD", "MID") else 0
-        assists = rng.choices([0, 1],    weights=[75, 25])[0]     if pos in ("FWD", "MID", "DEF") else 0
-        # ~85% fit, 10% injured, 5% suspended/doubtful
-        status = rng.choices(
-            [_STATUS_FIT, _STATUS_INJURED, _STATUS_SUSPENDED, _STATUS_DOUBTFUL],
-            weights=[85, 7, 4, 4],
-        )[0]
-        result.append({
-            "no":      p["no"],
-            "name":    p["name"],
-            "pos":     pos,
-            "rating":  rating,
-            "goals":   goals,
-            "assists": assists,
-            "status":  status,
-            "role":    p["role"],
+def slot_cost(slot: str, player: dict) -> float:
+    """Lower is better. A player's secondary roles cost a little more than their main one."""
+    best = NO_FIT
+    for rank, role in enumerate(player["roles"]):
+        for accepted, cost in _SLOT_ACCEPTS[slot]:
+            if role == accepted:
+                best = min(best, cost + 0.5 * rank)
+    return best
+
+
+def load_squads() -> dict[str, list[dict]]:
+    return _load_squads(data_version())
+
+
+@st.cache_data(show_spinner=False)
+def _load_squads(version: str) -> dict[str, list[dict]]:
+    if not SQUADS_FILE.exists():
+        return {}
+    df = pd.read_csv(SQUADS_FILE, keep_default_na=False)
+    squads: dict[str, list[dict]] = {}
+    for r in df.to_dict("records"):
+        roles = [x for x in str(r["Roles"]).split("/") if x] or [r["Role"]]
+        squads.setdefault(r["Club"], []).append({
+            "no": int(r["No"]) if str(r["No"]).isdigit() else "",
+            "name": r["Name"],
+            "pos": _BROAD.get(r["Pos"], "MID"),
+            "detail": roles[0],
+            "roles": roles,
+            "club_apps": int(r["ClubCaps"] or 0),
+            "caps": int(r["IntCaps"] or 0),
+            # Rough "established player" score for suggesting a starting XI
+            "standing": int(r["ClubCaps"] or 0) + int(r["IntCaps"] or 0),
         })
-    return result
+    return squads
+
+
+def squads_updated() -> str | None:
+    if not SQUADS_FILE.exists():
+        return None
+    df = pd.read_csv(SQUADS_FILE, usecols=lambda c: c == "Fetched", keep_default_na=False)
+    return str(df["Fetched"].iloc[0]) if "Fetched" in df.columns and len(df) else None
+
+
+def formation_slots(formation: str) -> list[str]:
+    """Role of each outfield position, in the same order as formation_spots()."""
+    lines = [int(n) for n in formation.split("-")]
+    back = lines[0]
+    slots: list[str] = []
+    for i, count in enumerate(lines):
+        first, last = i == 0, i == len(lines) - 1
+        if first:
+            slots += {3: ["CB"] * 3, 4: ["FB", "CB", "CB", "FB"],
+                      5: ["WB", "CB", "CB", "CB", "WB"]}.get(count, ["CB"] * count)
+        elif last:
+            slots += {1: ["ST"], 2: ["ST", "ST"], 3: ["W", "ST", "W"]}.get(count, ["ST"] * count)
+        elif i == 1:   # first midfield line
+            slots += {1: ["DM"], 2: ["DM", "DM"], 3: ["CM", "DM", "CM"],
+                      4: ["WB", "CM", "CM", "WB"] if back == 3 else ["W", "CM", "CM", "W"],
+                      5: ["WB", "CM", "DM", "CM", "WB"]}.get(count, ["CM"] * count)
+        else:          # advanced midfield line
+            slots += {1: ["AM"], 2: ["AM", "AM"], 3: ["W", "AM", "W"],
+                      4: ["W", "AM", "AM", "W"]}.get(count, ["AM"] * count)
+    return slots
+
+
+def suggest_xi(players: list[dict], formation: str, chosen: list[str] | None = None) -> list[dict]:
+    """Fill each position with the best-fitting player.
+
+    Players in `chosen` are placed first; any open positions are then filled
+    from the rest of the squad. Ties go to the more established player
+    (appearances for the club plus international caps).
+    """
+    slots = ["GK"] + formation_slots(formation)
+    ranked = sorted(players, key=lambda p: -p["standing"])
+    pools = [[p for p in ranked if p["name"] in set(chosen)]] if chosen else []
+    pools.append(ranked)
+
+    xi: list[dict | None] = [None] * len(slots)
+    used: set[str] = set()
+    for pool in pools:
+        for level in (0, 0.5, 1, 1.5, 2, 2.5, 3, 4, NO_FIT - 1):
+            for i, slot in enumerate(slots):
+                if xi[i] is not None:
+                    continue
+                for p in pool:
+                    if p["name"] not in used and slot_cost(slot, p) <= level:
+                        xi[i] = dict(p, slot=slot)
+                        used.add(p["name"])
+                        break
+    return [p for p in xi if p is not None]
 
 
 # ---------------------------------------------------------------------------
@@ -456,7 +204,7 @@ def data_version() -> str:
     Passed into every cached function, so Streamlit's caches refresh after new
     results are downloaded or the model is retrained, without a restart.
     """
-    files = [DATA_FILE, ROOT / "data" / "managers.csv", TACTICS_FILE, MODELS_DIR / "random_forest.joblib",
+    files = [DATA_FILE, ROOT / "data" / "managers.csv", TACTICS_FILE, SQUADS_FILE, MODELS_DIR / "random_forest.joblib",
              MODELS_DIR / "preprocessor.joblib", MODELS_DIR / "metrics.json"]
     return "|".join(f"{f.name}:{f.stat().st_mtime_ns}" for f in files if f.exists())
 
@@ -1413,6 +1161,10 @@ def _load_tactics(version: str) -> dict[str, dict]:
 
 
 def team_formation(team: str) -> str:
+    """The formation chosen in the Squad tab, else the manager's usual one."""
+    chosen = st.session_state.get(f"formation_{team}")
+    if chosen:
+        return chosen
     tactics = manager_tactics(team)
     return tactics["Formation"] if tactics else DEFAULT_FORMATION
 
@@ -1640,65 +1392,86 @@ def _render_overview(home_team: str, away_team: str) -> tuple[tuple[float, float
 # so in a back three the fourth defender plays as a wing-back.
 
 
+FORMATION_CHOICES = ["4-3-3", "4-2-3-1", "4-4-2", "4-1-4-1", "4-4-1-1", "4-2-2-2", "4-3-1-2",
+                     "3-4-2-1", "3-4-3", "3-5-2", "5-3-2"]
+
+
+def _xi_key(team: str, formation: str) -> str:
+    return f"xi_{team}_{formation}"
+
+
 def _squad(team: str) -> list[dict]:
-    return _get_squad_data(team, seed=sum(ord(c) for c in team))
+    """The squad with a starting XI (in pitch order, role "XI") and everyone else ("Bench").
+
+    The XI is the coach's pick from the Squad tab if there is one, otherwise a
+    suggestion that fits players to the manager's formation by position.
+    """
+    players = load_squads().get(team, [])
+    if not players:
+        return []
+    formation = team_formation(team)
+    chosen = st.session_state.get(_xi_key(team, formation))
+    xi = suggest_xi(players, formation, chosen)
+    in_xi = {p["name"] for p in xi}
+    order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+    bench = sorted((p for p in players if p["name"] not in in_xi),
+                   key=lambda p: (order[p["pos"]], -p["standing"]))
+    return [dict(p, role="XI") for p in xi] + [dict(p, role="Bench") for p in bench]
 
 
 def _unavailable_players(team: str) -> list[str]:
-    """Players marked out for the next match (starts from the simulated injury list)."""
-    key = f"out_{team}"
-    if key not in st.session_state:
-        st.session_state[key] = [
-            p["name"] for p in _squad(team)
-            if p["status"] in (_STATUS_INJURED, _STATUS_SUSPENDED)
-        ]
-    return st.session_state[key]
+    """Players marked out for the next match (set in the Squad tab; empty by default)."""
+    return st.session_state.setdefault(f"out_{team}", [])
 
 
 def plan_lineup(team: str) -> dict:
-    """Work out the matchday XI: replace each missing starter with the best
-    available substitute in the same position.
+    """Work out the matchday XI: replace each missing starter with the
+    best-fitting available player from the rest of the squad.
 
     Returns
     -------
     dict with
-      xi      : 11 player dicts in pitch order; a substitute has "sub_for" set,
+      xi      : 11 player dicts in pitch order; a replacement has "sub_for" set,
                 an uncovered gap has "missing" set
-      changes : list of (player out, player in or None, position)
-      bench   : substitutes still on the bench and available
-      penalty : weighted number of missing starters (covered gaps count half)
+      changes : list of (player out, player in or None, position description)
+      bench   : squad players still available and not starting
+      penalty : weighted number of missing starters (a natural replacement
+                counts half, an out-of-position one three quarters)
     """
     out = set(_unavailable_players(team))
     players = _squad(team)
     starters = [p for p in players if p["role"] == "XI"]
-    available_bench = sorted(
-        (p for p in players if p["role"] == "Bench" and p["name"] not in out),
-        key=lambda p: p["rating"], reverse=True,
-    )
+    available = sorted((p for p in players if p["role"] == "Bench" and p["name"] not in out),
+                       key=lambda p: -p["standing"])
 
     xi, changes, penalty = [], [], 0.0
     for starter in starters:
         if starter["name"] not in out:
             xi.append(starter)
             continue
-        cover = next((b for b in available_bench if b["pos"] == starter["pos"]), None)
-        if cover:
-            available_bench.remove(cover)
-            xi.append(dict(cover, sub_for=starter["name"]))
-            changes.append((starter["name"], cover["name"], starter["pos"]))
-            penalty += SUB_COVER_WEIGHT
+        slot = starter["slot"]
+        cover = min(available, key=lambda b: (slot_cost(slot, b), -b["standing"]), default=None)
+        cost = slot_cost(slot, cover) if cover else NO_FIT
+        where = ROLE_NAMES[slot]
+        if cover and cost <= 4:
+            available.remove(cover)
+            xi.append(dict(cover, sub_for=starter["name"], slot=slot))
+            natural = cost <= 1.5
+            changes.append((starter["name"], cover["name"],
+                            where if natural else f"{where}, out of position"))
+            penalty += SUB_COVER_WEIGHT if natural else 0.75
         else:
             xi.append(dict(starter, missing=True))
-            changes.append((starter["name"], None, starter["pos"]))
+            changes.append((starter["name"], None, where))
             penalty += 1.0
-    return {"xi": xi, "changes": changes, "bench": available_bench, "penalty": penalty}
+    return {"xi": xi, "changes": changes, "bench": available, "penalty": penalty}
 
 
 def _absence_summary(team: str, plan: dict) -> str:
     covered = sum(1 for _, sub, _ in plan["changes"] if sub)
     text = f"{team} {len(plan['changes'])} out"
     if covered:
-        text += f" ({covered} covered from the bench)"
+        text += f" ({covered} replaced)"
     return text
 
 
@@ -1713,7 +1486,7 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
         if p.get("missing"):        # nobody to cover: grey, dashed
             fill, ring, ring_w, dash = "#8c959f", "#ffffff", 2, " stroke-dasharray='4 3'"
             num_fill, label = "#ffffff", f"{surname} ✕"
-        elif p.get("sub_for"):      # substitute: white shirt with club-colour ring
+        elif p.get("sub_for"):      # replacement: white shirt with club-colour ring
             fill, ring, ring_w, dash = "#ffffff", colour, 3, ""
             num_fill, label = colour, f"↑ {surname}"
         else:
@@ -1721,7 +1494,7 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
             num_fill, label = "#ffffff", surname
 
         if photo and not p.get("missing"):
-            # Face in a circle, ring shows starter/sub, small shirt-number tag
+            # Face in a circle, ring shows starter/replacement, small shirt-number tag
             clip = f"face-{slugify(team)}-{i}"
             marker = (
                 f"<clipPath id='{clip}'><circle cx='{x}' cy='{y}' r='16'/></clipPath>"
@@ -1760,7 +1533,7 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
 
 
 def _bench_strip(team: str, plan: dict, out: list[str]) -> str:
-    """Row of substitute chips: starting, available or unavailable."""
+    """Chips for everyone not starting: coming in, available or unavailable."""
     _, colour = _team_style(team)
     used = {sub for _, sub, _ in plan["changes"] if sub}
     chips = ""
@@ -1778,9 +1551,10 @@ def _bench_strip(team: str, plan: dict, out: list[str]) -> str:
         chips += (
             f"<span style='display:inline-block; {style} border-radius:14px; padding:3px 10px; "
             f"margin:3px 4px 3px 0; font-size:0.78rem;'>{p['no']} {p['name'].split()[-1]} "
-            f"<span style='opacity:0.75;'>{p['pos']}{note}</span></span>"
+            f"<span style='opacity:0.75;'>{p['detail']}{note}</span></span>"
         )
-    return f"<div style='margin:6px 0 4px;'><b style='font-size:0.85rem;'>Bench</b><br>{chips}</div>"
+    return (f"<div style='margin:6px 0 4px;'><b style='font-size:0.85rem;'>Rest of the squad</b>"
+            f"<br>{chips}</div>")
 
 
 def _team_title(team: str, prefix: str = "") -> str:
@@ -1915,49 +1689,66 @@ def _render_lineup_changes(home_team: str, away_team: str) -> None:
                 if player_in:
                     st.markdown(f"🔁 **{player_in}** in for {player_out} ({pos})")
                 else:
-                    st.markdown(f"⚠️ No {pos} on the bench to replace **{player_out}**")
+                    st.markdown(f"⚠️ No suitable {pos.lower()} available to replace **{player_out}**")
             left = Counter(p["pos"] for p in plan["bench"])
-            st.caption("Bench cover left: " + ", ".join(
+            st.caption("Available cover: " + ", ".join(
                 f"{left.get(pos, 0)} {pos}" for pos in ("GK", "DEF", "MID", "FWD")))
 
 
 def _render_squad_tab(home_team: str, away_team: str) -> None:
-    """Render matchday line-ups on a pitch, the bench, and availability controls."""
+    """Formation, starting XI and availability controls, drawn on a pitch."""
+    updated = squads_updated()
     st.caption(
-        "Mark any player, starter or substitute, as unavailable. Missing starters are "
-        "replaced by the best substitute in the same position (↑ on the pitch), and the "
-        "prediction at the top updates. Squad lists are illustrative (based on 2023/24 "
-        "line-ups, not today's squads); ratings and the starting injury list are simulated."
+        "Squads are each club's current first team from Wikipedia"
+        + (f" (downloaded {updated})" if updated else "")
+        + ". The suggested XI fits players to the manager's usual formation by position, "
+        "preferring established players; change the formation or pick your own XI. "
+        "Injuries are not in the data: mark unavailable players and the best replacement "
+        "comes in (↑ on the pitch), and the prediction at the top updates."
     )
 
     teams = ((home_team, "🏠 Home"), (away_team, "✈️ Away"))
     for col, (team, venue) in zip(st.columns(2), teams):
         with col, st.container(border=True):
             st.markdown(_team_title(team, venue), unsafe_allow_html=True)
-            if not _squad(team):
-                st.info(f"No squad data for {team} yet. The prediction still works; "
-                        "it just can't be adjusted for missing players.")
+            players = load_squads().get(team, [])
+            if not players:
+                st.info(f"No squad data for {team}. Run `python data/download_data.py --squads`. "
+                        "The prediction still works; it just can't be adjusted for missing players.")
                 st.markdown(_formation_only_svg(team), unsafe_allow_html=True)
                 continue
-            _unavailable_players(team)  # make sure the default list exists
-            out = st.multiselect(
-                "Unavailable players",
-                [p["name"] for p in _squad(team)],
-                key=f"out_{team}",
-                placeholder="Everyone available",
-            )
+
+            tactics = manager_tactics(team)
+            usual = [tactics["Formation"], tactics["Alternative"]] if tactics else [DEFAULT_FORMATION]
+            options = list(dict.fromkeys(usual + FORMATION_CHOICES))
+            st.selectbox("Formation", options, key=f"formation_{team}",
+                         help="Starts on the manager's usual formation")
+            formation = team_formation(team)
+
+            xi_key = _xi_key(team, formation)
+            if xi_key not in st.session_state:
+                st.session_state[xi_key] = [p["name"] for p in suggest_xi(players, formation)]
+            chosen = st.multiselect("Starting XI", [p["name"] for p in players], key=xi_key,
+                                    max_selections=11)
+            if len(chosen) < 11:
+                st.caption(f"{len(chosen)} picked; the other {11 - len(chosen)} place(s) are "
+                           "filled automatically.")
+
+            out = st.multiselect("Unavailable players", [p["name"] for p in players],
+                                 key=f"out_{team}", placeholder="Everyone available")
             plan = plan_lineup(team)
             st.markdown(_pitch_svg(team, plan["xi"]), unsafe_allow_html=True)
             st.markdown(_bench_strip(team, plan, out), unsafe_allow_html=True)
             uncovered = sorted(starter for starter, sub, _ in plan["changes"] if not sub)
             if uncovered:
-                st.warning("No like-for-like cover for: " + ", ".join(uncovered))
+                st.warning("No suitable replacement for: " + ", ".join(uncovered))
 
     # Full squad lists need the whole page width to stay readable
     for team, venue in teams:
-        if not _squad(team):
+        squad = _squad(team)
+        if not squad:
             continue
-        with st.expander(f"📋 {venue} · {team} — full squad (11 starters + 7 subs)"):
+        with st.expander(f"📋 {venue} · {team} — full squad ({len(squad)} players)"):
             _render_squad_table(team)
 
 
@@ -1971,8 +1762,6 @@ def _render_squad_table(team: str) -> None:
             return "❌ Out"
         if p["name"] in starts_for:
             return f"🔁 Starts for {starts_for[p['name']]}"
-        if p["status"] == _STATUS_DOUBTFUL:
-            return _STATUS_DOUBTFUL
         return _STATUS_FIT
 
     players = _squad(team)
@@ -1980,11 +1769,11 @@ def _render_squad_table(team: str) -> None:
         {
             "#": p["no"],
             "Player": p["name"],
-            "Pos": p["pos"],
-            "Role": "Starter" if p["role"] == "XI" else "Sub",
-            "Rating": p["rating"],
-            "Goals": p["goals"],
-            "Assists": p["assists"],
+            "Position": ROLE_NAMES.get(p["detail"], p["detail"]),
+            "Also plays": ", ".join(ROLE_NAMES.get(r, r) for r in p["roles"][1:]),
+            "XI": ("Starter · " + ROLE_NAMES[p["slot"]]) if p["role"] == "XI" else "",
+            "Apps for club": p["club_apps"],
+            "Intl caps": p["caps"],
             "Next match": _status(p),
         }
         for p in players
@@ -1997,9 +1786,10 @@ def _render_squad_table(team: str) -> None:
         height=35 * (len(table) + 1) + 3,
         column_config={
             "Photo": st.column_config.ImageColumn("", width="small"),
-            "Rating": st.column_config.ProgressColumn(
-                "Last-match rating", min_value=4.0, max_value=10.0, format="%.1f"
-            ),
+            "Apps for club": st.column_config.NumberColumn(
+                help="League appearances for this club (all seasons), from Wikipedia"),
+            "Intl caps": st.column_config.NumberColumn(
+                help="Senior international appearances, from Wikipedia"),
         },
     )
 

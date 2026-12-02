@@ -1,0 +1,554 @@
+Club,No,Name,WikiTitle,Pos,Role,Roles,ClubCaps,IntCaps,Fetched
+Arsenal,1,David Raya,David Raya,GK,GK,GK,87,14,2026-12-02
+Arsenal,2,William Saliba,William Saliba,DF,CB,CB,131,38,2026-12-02
+Arsenal,3,Cristhian Mosquera,Cristhian Mosquera,DF,CB,CB,22,2,2026-12-02
+Arsenal,4,Ben White,Ben White (footballer),DF,CB,CB,143,8,2026-12-02
+Arsenal,5,Piero Hincapié,Piero Hincapié,DF,CB,CB/FB,6,56,2026-12-02
+Arsenal,6,Gabriel Magalhães,Gabriel Magalhães,DF,CB,CB,204,26,2026-12-02
+Arsenal,7,Bukayo Saka,Bukayo Saka,FW,W,W,233,59,2026-12-02
+Arsenal,8,Martin Ødegaard,Martin Ødegaard,MF,CM,CM,174,79,2026-12-02
+Arsenal,10,Eberechi Eze,Eberechi Eze,MF,AM,AM/CM,41,25,2026-12-02
+Arsenal,12,Jurriën Timber,Jurriën Timber,DF,CB,CB,70,28,2026-12-02
+Arsenal,13,Kepa Arrizabalaga,Kepa Arrizabalaga,GK,GK,GK,2,14,2026-12-02
+Arsenal,14,Viktor Gyökeres,Viktor Gyökeres,FW,ST,ST,45,43,2026-12-02
+Arsenal,15,Ezri Konsa,Ezri Konsa,DF,CB,CB/FB,11,31,2026-12-02
+Arsenal,17,Christos Tzolis,Christos Tzolis,FW,W,W,9,37,2026-12-02
+Arsenal,20,Noni Madueke,Noni Madueke,FW,W,W,35,16,2026-12-02
+Arsenal,23,Mikel Merino,Mikel Merino,MF,CM,CM/ST,62,57,2026-12-02
+Arsenal,29,Kai Havertz,Kai Havertz,FW,AM,AM/CM/ST,84,65,2026-12-02
+Arsenal,30,Illan Meslier,Illan Meslier,GK,GK,GK,0,0,2026-12-02
+Arsenal,33,Riccardo Calafiori,Riccardo Calafiori,DF,FB,FB/CB,57,19,2026-12-02
+Arsenal,36,Martín Zubimendi,Martín Zubimendi,MF,DM,DM/CM,45,32,2026-12-02
+Arsenal,39,Bruno Guimarães,Bruno Guimarães,MF,CM,CM,10,51,2026-12-02
+Arsenal,41,Declan Rice,Declan Rice,MF,CM,CM,120,85,2026-12-02
+Arsenal,49,Myles Lewis-Skelly,Myles Lewis-Skelly,DF,CM,CM/FB,52,11,2026-12-02
+Aston Villa,1,Zion Suzuki,Zion Suzuki,GK,GK,GK,11,33,2026-12-02
+Aston Villa,2,Matty Cash,Matty Cash,DF,FB,FB,192,30,2026-12-02
+Aston Villa,3,Victor Lindelöf,Victor Lindelöf,DF,CB,CB,28,86,2026-12-02
+Aston Villa,4,Taylor Harwood-Bellis,Taylor Harwood-Bellis,DF,CB,CB,3,1,2026-12-02
+Aston Villa,5,Tyrone Mings,Tyrone Mings,DF,CB,CB,178,18,2026-12-02
+Aston Villa,6,Ross Barkley,Ross Barkley,MF,CM,CM,53,33,2026-12-02
+Aston Villa,7,John McGinn,John McGinn,MF,CM,CM,285,95,2026-12-02
+Aston Villa,8,Boubacar Kamara,Boubacar Kamara,MF,DM,DM/CM,100,5,2026-12-02
+Aston Villa,10,Emiliano Buendía,Emiliano Buendía,FW,AM,AM/CM/W,131,2,2026-12-02
+Aston Villa,11,Nicolas Jackson,Nicolas Jackson,FW,ST,ST,11,42,2026-12-02
+Aston Villa,13,Matteo Ruggeri,Matteo Ruggeri,DF,FB,FB,4,2,2026-12-02
+Aston Villa,14,Pau Torres,Pau Torres,DF,CB,CB,83,24,2026-12-02
+Aston Villa,17,Alejandro Garnacho,Alejandro Garnacho,FW,W,W,0,8,2026-12-02
+Aston Villa,18,Tammy Abraham,Tammy Abraham,FW,ST,ST,16,11,2026-12-02
+Aston Villa,19,Ibrahim Mbaye,Ibrahim Mbaye,FW,ST,ST,9,20,2026-12-02
+Aston Villa,22,Ian Maatsen,Ian Maatsen,DF,FB,FB/W,68,3,2026-12-02
+Aston Villa,24,Amadou Onana,Amadou Onana,MF,DM,DM/CM,51,33,2026-12-02
+Aston Villa,26,Lamare Bogarde,Lamare Bogarde,MF,FB,FB/DM/CM,37,0,2026-12-02
+Aston Villa,27,Leon Goretzka,Leon Goretzka,MF,CM,CM,6,73,2026-12-02
+Aston Villa,29,Aaron Wan-Bissaka,Aaron Wan-Bissaka,DF,FB,FB,0,18,2026-12-02
+Aston Villa,35,João Gomes,"João Gomes (footballer, born 2001)",MF,CM,CM,8,10,2026-12-02
+Aston Villa,39,Brian Madjo,Brian Madjo,FW,ST,ST,4,3,2026-12-02
+Aston Villa,40,Marco Bizot,Marco Bizot,GK,GK,GK,8,1,2026-12-02
+Aston Villa,42,James Wright,James Wright (footballer),GK,GK,GK,0,0,2026-12-02
+Aston Villa,44,Johan Manzambi,Johan Manzambi,MF,CM,CM,9,20,2026-12-02
+Aston Villa,47,Alysson,"Alysson (footballer, born 2006)",FW,W,W,14,0,2026-12-02
+Aston Villa,48,Modou Kéba Cissé,Modou Kéba Cissé,DF,CB,CB,0,0,2026-12-02
+Aston Villa,53,George Hemmings,George Hemmings,MF,CM,CM/W,8,0,2026-12-02
+Bournemouth,1,Đorđe Petrović,Đorđe Petrović (footballer),GK,GK,GK,49,14,2026-12-02
+Bournemouth,2,Julián Araujo,Julián Araujo,DF,FB,FB,12,17,2026-12-02
+Bournemouth,3,Adrien Truffert,Adrien Truffert,DF,FB,FB,48,4,2026-12-02
+Bournemouth,4,Lewis Cook,"Lewis Cook (footballer, born 1997)",MF,DM,DM/CM,259,1,2026-12-02
+Bournemouth,5,James Hill,"James Hill (footballer, born 2002)",DF,CB,CB,57,0,2026-12-02
+Bournemouth,6,Julio Soler,Julio Soler,DF,FB,FB,6,0,2026-12-02
+Bournemouth,7,David Brooks,David Brooks (footballer),MF,W,W/AM/CM,162,48,2026-12-02
+Bournemouth,8,Alex Scott,"Alex Scott (footballer, born 2003)",MF,CM,CM,85,2,2026-12-02
+Bournemouth,9,Evanilson,"Evanilson (footballer, born 1999)",FW,ST,ST,78,2,2026-12-02
+Bournemouth,10,Ryan Christie,Ryan Christie,MF,AM,AM/CM/W,171,76,2026-12-02
+Bournemouth,11,Ben Gannon-Doak,Ben Gannon-Doak,FW,W,W/AM/CM,16,23,2026-12-02
+Bournemouth,12,Tyler Adams,Tyler Adams,MF,DM,DM/CM,66,64,2026-12-02
+Bournemouth,14,António Silva,António Silva (footballer),DF,CB,CB,12,21,2026-12-02
+Bournemouth,15,Adam Smith,"Adam Smith (footballer, born 1991)",DF,FB,FB,355,0,2026-12-02
+Bournemouth,16,Marcus Tavernier,Marcus Tavernier,MF,CM,CM/W,128,0,2026-12-02
+Bournemouth,17,Fraser Forster,Fraser Forster,GK,GK,GK,0,6,2026-12-02
+Bournemouth,18,Bafodé Diakité,Bafodé Diakité,DF,CB,CB,19,0,2026-12-02
+Bournemouth,19,Justin Kluivert,Justin Kluivert,FW,AM,AM/CM/W,96,15,2026-12-02
+Bournemouth,20,Michele Di Gregorio,Michele Di Gregorio,GK,GK,GK,0,0,2026-12-02
+Bournemouth,21,Amine Adli,Amine Adli,MF,AM,AM/CM/W/ST,34,17,2026-12-02
+Bournemouth,22,Eli Junior Kroupi,Eli Junior Kroupi,FW,ST,ST,36,2,2026-12-02
+Bournemouth,24,Juanlu Sánchez,Juanlu Sánchez,DF,FB,FB,0,0,2026-12-02
+Bournemouth,27,Alex Tóth,Alex Tóth,MF,CM,CM,11,16,2026-12-02
+Bournemouth,28,Max Aarons,Max Aarons,DF,FB,FB,23,0,2026-12-02
+Bournemouth,29,Daniel Jebbison,Daniel Jebbison,FW,ST,ST,19,10,2026-12-02
+Bournemouth,30,Álvaro Rodríguez,"Álvaro Rodríguez (footballer, born 2004)",FW,ST,ST,6,0,2026-12-02
+Bournemouth,37,Rayan,"Rayan (footballer, born 2006)",FW,W,W/ST,26,9,2026-12-02
+Bournemouth,44,Veljko Milosavljević,Veljko Milosavljević,DF,CB,CB,7,2,2026-12-02
+Brentford,1,Caoimhín Kelleher,Caoimhín Kelleher,GK,GK,GK,49,38,2026-12-02
+Brentford,2,Aaron Hickey,Aaron Hickey,DF,FB,FB,66,27,2026-12-02
+Brentford,3,Rico Henry,Rico Henry,DF,FB,FB,217,1,2026-12-02
+Brentford,4,Sepp van den Berg,Sepp van den Berg,DF,CB,CB/FB,63,0,2026-12-02
+Brentford,6,Yehor Yarmolyuk,Yehor Yarmolyuk,MF,CM,CM,101,11,2026-12-02
+Brentford,7,Kevin Schade,Kevin Schade,FW,W,W/ST,96,7,2026-12-02
+Brentford,8,Mathias Jensen,Mathias Jensen,MF,CM,CM,245,34,2026-12-02
+Brentford,9,Igor Thiago,Igor Thiago,FW,ST,ST,55,5,2026-12-02
+Brentford,10,Josh Dasilva,Josh Dasilva,MF,CM,CM,139,0,2026-12-02
+Brentford,11,Dango Ouattara,Dango Ouattara,FW,W,W/FB,40,46,2026-12-02
+Brentford,12,Hákon Valdimarsson,Hákon Valdimarsson,GK,GK,GK,3,28,2026-12-02
+Brentford,13,Callum Wilson,Callum Wilson,FW,ST,ST,9,9,2026-12-02
+Brentford,14,Fábio Carvalho,"Fábio Carvalho (footballer, born 2002)",MF,W,W/AM/CM,27,0,2026-12-02
+Brentford,17,Antoni Milambo,Antoni Milambo,MF,AM,AM/CM,1,0,2026-12-02
+Brentford,18,Mamadou Sangaré,Mamadou Sangaré,MF,CM,CM,5,19,2026-12-02
+Brentford,19,Jaidon Anthony,Jaidon Anthony,FW,W,W/CM/ST,9,0,2026-12-02
+Brentford,20,Kristoffer Ajer,Kristoffer Ajer,DF,CB,CB/FB,124,63,2026-12-02
+Brentford,22,Nathan Collins,Nathan Collins,DF,CB,CB,109,41,2026-12-02
+Brentford,23,Keane Lewis-Potter,Keane Lewis-Potter,MF,W,W/FB,125,0,2026-12-02
+Brentford,24,Mikkel Damsgaard,Mikkel Damsgaard,MF,AM,AM/CM,128,45,2026-12-02
+Brentford,25,El Hadji Malick Diouf,El Hadji Malick Diouf,DF,FB,FB,7,27,2026-12-02
+Brentford,27,Vitaly Janelt,Vitaly Janelt,MF,DM,DM/CM,212,1,2026-12-02
+Brentford,31,Ellery Balcombe,Ellery Balcombe,GK,GK,GK,0,0,2026-12-02
+Brentford,33,Michael Kayode,Michael Kayode,DF,FB,FB,42,5,2026-12-02
+Brentford,36,Kim Ji-soo,Kim Ji-soo (footballer),DF,CB,CB,3,2,2026-12-02
+Brentford,39,Gustavo Nunes,Gustavo Nunes,FW,W,W,3,0,2026-12-02
+Brentford,44,Jannik Schuster,Jannik Schuster,DF,CB,CB,4,0,2026-12-02
+Brentford,47,Kaye Furo,Kaye Furo,FW,ST,ST,1,0,2026-12-02
+Brentford,48,Benjamin Fredrick,Benjamin Fredrick,DF,CB,CB/FB,0,9,2026-12-02
+Brighton,1,Bart Verbruggen,Bart Verbruggen,GK,GK,GK,107,39,2026-12-02
+Brighton,3,Jaouen Hadjam,Jaouen Hadjam,DF,FB,FB,3,24,2026-12-02
+Brighton,4,Pascal Struijk,Pascal Struijk,DF,CB,CB,5,0,2026-12-02
+Brighton,5,Lewis Dunk,Lewis Dunk,DF,CB,CB,479,6,2026-12-02
+Brighton,7,Kaoru Mitoma,Kaoru Mitoma,MF,W,W,113,31,2026-12-02
+Brighton,8,Jack Hinshelwood,Jack Hinshelwood,MF,CM,CM,72,0,2026-12-02
+Brighton,9,Stefanos Tzimas,Stefanos Tzimas,FW,ST,ST,9,0,2026-12-02
+Brighton,10,Georginio Rutter,Georginio Rutter,FW,ST,ST/AM/CM,69,0,2026-12-02
+Brighton,11,Yankuba Minteh,Yankuba Minteh,MF,W,W,69,22,2026-12-02
+Brighton,12,Promise David,Promise David,FW,ST,ST,0,18,2026-12-02
+Brighton,13,Pascal Groß,Pascal Groß,MF,CM,CM,259,19,2026-12-02
+Brighton,14,Chema Andrés,Chema Andrés,MF,DM,DM/CM,9,0,2026-12-02
+Brighton,15,Ibrahim Osman,"Ibrahim Osman (footballer, born 2004)",MF,W,W,5,3,2026-12-02
+Brighton,19,Charalampos Kostoulas,Charalampos Kostoulas,FW,ST,ST,34,7,2026-12-02
+Brighton,20,Costinha,"Costinha (footballer, born 2000)",DF,FB,FB,10,0,2026-12-02
+Brighton,21,Olivier Boscagli,Olivier Boscagli,DF,CB,CB/FB,19,0,2026-12-02
+Brighton,23,Jason Steele,Jason Steele (footballer),GK,GK,GK,35,0,2026-12-02
+Brighton,24,Ferdi Kadıoğlu,Ferdi Kadıoğlu,DF,FB,FB,52,37,2026-12-02
+Brighton,25,Diego Gómez,Diego Gómez (Paraguayan footballer),MF,CM,CM,60,32,2026-12-02
+Brighton,26,Yasin Ayari,Yasin Ayari,MF,CM,CM,77,29,2026-12-02
+Brighton,27,Mats Wieffer,Mats Wieffer,DF,FB,FB/DM/CM,56,15,2026-12-02
+Brighton,28,Evan Ferguson,Evan Ferguson,FW,ST,ST,60,26,2026-12-02
+Brighton,29,Maxim De Cuyper,Maxim De Cuyper,DF,FB,FB/W/CM,42,30,2026-12-02
+Brighton,30,Michael Svoboda,Michael Svoboda,DF,CB,CB,3,5,2026-12-02
+Brighton,33,Matt O'Riley,Matt O'Riley,MF,AM,AM/CM/W,29,6,2026-12-02
+Brighton,35,Malick Yalcouyé,Malick Yalcouyé,MF,CM,CM,10,5,2026-12-02
+Brighton,36,Zadok Yohanna,Zadok Yohanna,MF,W,W,1,0,2026-12-02
+Brighton,38,Tom McGill,Tom McGill,GK,GK,GK,0,0,2026-12-02
+Brighton,39,Femi Azeez,Femi Azeez,MF,W,W,0,2,2026-12-02
+Brighton,44,Luka Vušković,Luka Vušković,DF,CB,CB,12,12,2026-12-02
+Chelsea,1,Emiliano Martínez,Emiliano Martínez,GK,GK,GK,8,71,2026-12-02
+Chelsea,2,Marco Palestra,Marco Palestra,DF,FB,FB,6,3,2026-12-02
+Chelsea,3,Wesley Fofana,Wesley Fofana (footballer),DF,CB,CB,62,1,2026-12-02
+Chelsea,4,Valentín Barco,Valentín Barco,MF,CM,CM/FB,4,7,2026-12-02
+Chelsea,5,Maxence Lacroix,Maxence Lacroix,DF,CB,CB,8,11,2026-12-02
+Chelsea,6,Levi Colwill,Levi Colwill,DF,CB,CB,72,5,2026-12-02
+Chelsea,7,Pedro Neto,Pedro Neto,FW,W,W,81,35,2026-12-02
+Chelsea,9,João Pedro,"João Pedro (footballer, born 2001)",FW,ST,ST,41,8,2026-12-02
+Chelsea,10,Cole Palmer,Cole Palmer,MF,AM,AM/CM/W,108,14,2026-12-02
+Chelsea,11,Jamie Gittens,Jamie Gittens,FW,W,W,16,0,2026-12-02
+Chelsea,14,Jordan Henderson,Jordan Henderson,MF,CM,CM,7,91,2026-12-02
+Chelsea,17,Morgan Rogers,Morgan Rogers,MF,AM,AM/CM/W,12,28,2026-12-02
+Chelsea,18,Danny Welbeck,Danny Welbeck,FW,ST,ST,10,42,2026-12-02
+Chelsea,21,Jorrel Hato,Jorrel Hato,DF,CB,CB/FB,28,10,2026-12-02
+Chelsea,22,Emmanuel Emegha,Emmanuel Emegha,FW,ST,ST,3,2,2026-12-02
+Chelsea,23,Geovany Quenda,Geovany Quenda,FW,W,W/FB,8,1,2026-12-02
+Chelsea,24,Reece James,Reece James,DF,FB,FB/CM,160,29,2026-12-02
+Chelsea,25,Moisés Caicedo,Moisés Caicedo,MF,CM,CM/FB,114,67,2026-12-02
+Chelsea,27,Malo Gusto,Malo Gusto,DF,FB,FB,101,17,2026-12-02
+Chelsea,28,Teddy Sharman-Lowe,Teddy Sharman-Lowe,GK,GK,GK,0,0,2026-12-02
+Chelsea,29,Pep Chavarría,Pep Chavarría,DF,FB,FB,10,0,2026-12-02
+Chelsea,30,Aarón Anselmino,Aarón Anselmino,DF,CB,CB,0,1,2026-12-02
+Chelsea,31,Reggie Watson,Reggie Watson,MF,CM,CM,0,0,2026-12-02
+Chelsea,32,Mahdi Nicoll-Jazuli,Mahdi Nicoll-Jazuli,MF,CM,CM,1,0,2026-12-02
+Chelsea,34,Josh Acheampong,Josh Acheampong,DF,CB,CB,32,0,2026-12-02
+Chelsea,37,Olutayo Subuloye,Olutayo Subuloye,DF,CB,CB,0,0,2026-12-02
+Chelsea,39,Mike Penders,Mike Penders,GK,GK,GK,4,0,2026-12-02
+Chelsea,41,Estêvão,Estêvão Willian,FW,W,W,31,16,2026-12-02
+Chelsea,44,Gabriel Slonina,Gabriel Slonina,GK,GK,GK,0,1,2026-12-02
+Chelsea,45,Roméo Lavia,Roméo Lavia,MF,DM,DM/CM,39,6,2026-12-02
+Coventry,1,Oliver Dovin,Oliver Dovin,GK,GK,GK,28,2,2026-12-02
+Coventry,2,Ethan Pinnock,Ethan Pinnock,DF,CB,CB,11,29,2026-12-02
+Coventry,3,Jay Dasilva,Jay Dasilva,DF,CB,CB,117,15,2026-12-02
+Coventry,4,Bobby Thomas,Bobby Thomas (footballer),DF,CB,CB,115,0,2026-12-02
+Coventry,5,Jack Rudoni,Jack Rudoni,MF,CM,CM,82,0,2026-12-02
+Coventry,6,Matt Grimes,Matt Grimes,MF,CM,CM,69,0,2026-12-02
+Coventry,7,Tatsuhiro Sakamoto,Tatsuhiro Sakamoto,FW,W,W,113,4,2026-12-02
+Coventry,8,Caleb Yirenkyi,Caleb Yirenkyi,MF,CM,CM,7,15,2026-12-02
+Coventry,9,Ellis Simms,Ellis Simms,FW,ST,ST,137,0,2026-12-02
+Coventry,10,Ephron Mason-Clark,Ephron Mason-Clark,FW,W,W/ST,78,4,2026-12-02
+Coventry,11,Haji Wright,Haji Wright,FW,ST,ST/W,111,22,2026-12-02
+Coventry,12,Stephen Mfuni,Stephen Mfuni,DF,CB,CB/FB,0,0,2026-12-02
+Coventry,13,Ben Wilson,"Ben Wilson (footballer, born 1992)",GK,GK,GK,97,0,2026-12-02
+Coventry,14,Taiwo Awoniyi,Taiwo Awoniyi,FW,ST,ST,9,13,2026-12-02
+Coventry,16,Frank Onyeka,Frank Onyeka,MF,DM,DM/CM,6,46,2026-12-02
+Coventry,17,Loum Tchaouna,Loum Tchaouna,FW,W,W/CM,4,0,2026-12-02
+Coventry,19,Carl Rushworth,Carl Rushworth,GK,GK,GK,13,0,2026-12-02
+Coventry,20,Kaine Kesler-Hayden,Kaine Kesler-Hayden,DF,FB,FB,23,0,2026-12-02
+Coventry,21,Jake Bidwell,Jake Bidwell,DF,CB,CB,134,0,2026-12-02
+Coventry,22,Joel Latibeaudiere,Joel Latibeaudiere,DF,CB,CB/FB,97,34,2026-12-02
+Coventry,23,Brandon Thomas-Asante,Brandon Thomas-Asante,FW,ST,ST,75,12,2026-12-02
+Coventry,24,Aurèle Amenda,Aurèle Amenda,DF,CB,CB,4,7,2026-12-02
+Coventry,25,Dan Bentley,Dan Bentley (footballer),GK,GK,GK,0,0,2026-12-02
+Coventry,26,Luke Woolfenden,Luke Woolfenden,DF,CB,CB/FB,17,0,2026-12-02
+Coventry,27,Milan van Ewijk,Milan van Ewijk,DF,CM,CM/FB,142,0,2026-12-02
+Coventry,28,Josh Eccles,Josh Eccles,MF,CM,CM/FB,166,0,2026-12-02
+Coventry,29,Victor Torp,Victor Torp,MF,CM,CM/ST,97,0,2026-12-02
+Coventry,34,Yann Gboho,Yann Gboho,FW,AM,AM/CM,2,2,2026-12-02
+Coventry,38,Gustavo Hamer,Gustavo Hamer,MF,AM,AM/CM,127,0,2026-12-02
+Coventry,49,Sidiki Cherif,Sidiki Cherif,FW,ST,ST,3,0,2026-12-02
+Crystal Palace,1,Dean Henderson,Dean Henderson,GK,GK,GK,98,6,2026-12-02
+Crystal Palace,3,Tyrick Mitchell,Tyrick Mitchell,DF,FB,FB,216,2,2026-12-02
+Crystal Palace,4,Chadi Riad,Chadi Riad,DF,CB,CB,11,10,2026-12-02
+Crystal Palace,5,Axel Disasi,Axel Disasi,DF,CB,CB,0,5,2026-12-02
+Crystal Palace,6,Jaydee Canvot,Jaydee Canvot,DF,CB,CB/FB,28,0,2026-12-02
+Crystal Palace,7,Ismaïla Sarr,Ismaïla Sarr,FW,W,W/ST,68,88,2026-12-02
+Crystal Palace,8,Jefferson Lerma,Jefferson Lerma,MF,CM,CM/CB,97,70,2026-12-02
+Crystal Palace,9,Eddie Nketiah,Eddie Nketiah,FW,ST,ST,50,1,2026-12-02
+Crystal Palace,10,Yeremy Pino,Yeremy Pino,FW,AM,AM/CM/W,45,28,2026-12-02
+Crystal Palace,11,Dwight McNeil,Dwight McNeil,FW,W,W/AM/CM,8,0,2026-12-02
+Crystal Palace,12,Zavier Gozo,Zavier Gozo,FW,W,W/ST,2,1,2026-12-02
+Crystal Palace,14,Jean-Philippe Mateta,Jean-Philippe Mateta,FW,ST,ST,152,7,2026-12-02
+Crystal Palace,17,Takehiro Tomiyasu,Takehiro Tomiyasu,DF,CB,CB/FB,3,46,2026-12-02
+Crystal Palace,18,Daichi Kamada,Daichi Kamada,MF,CM,CM/AM,71,58,2026-12-02
+Crystal Palace,19,Will Hughes,Will Hughes,MF,CM,CM,140,0,2026-12-02
+Crystal Palace,20,Adam Wharton,Adam Wharton,MF,CM,CM,82,4,2026-12-02
+Crystal Palace,21,Honest Ahanor,Honest Ahanor,DF,CB,CB/FB,0,2,2026-12-02
+Crystal Palace,22,Jørgen Strand Larsen,Jørgen Strand Larsen,FW,ST,ST,24,33,2026-12-02
+Crystal Palace,23,Quinten Timber,Quinten Timber,MF,CM,CM,5,18,2026-12-02
+Crystal Palace,24,Darío Osorio,Darío Osorio,FW,W,W/ST,0,30,2026-12-02
+Crystal Palace,25,Anan Khalaili,Anan Khalaili,DF,FB,FB,11,19,2026-12-02
+Crystal Palace,26,Chris Richards,Chris Richards (soccer),DF,CB,CB,101,45,2026-12-02
+Crystal Palace,28,Cheick Doucouré,Cheick Doucouré,MF,CM,CM,58,14,2026-12-02
+Crystal Palace,29,Evann Guessand,Evann Guessand,FW,W,W/ST,0,23,2026-12-02
+Crystal Palace,30,Óscar Mingueza,Óscar Mingueza,DF,FB,FB/CB,4,6,2026-12-02
+Crystal Palace,31,Remi Matthews,Remi Matthews,GK,GK,GK,1,0,2026-12-02
+Crystal Palace,33,Ben Chilwell,Ben Chilwell,DF,FB,FB,2,21,2026-12-02
+Crystal Palace,44,Walter Benítez,Walter Benítez (footballer),GK,GK,GK,6,1,2026-12-02
+Everton,1,Jordan Pickford,Jordan Pickford,GK,GK,GK,343,94,2026-12-02
+Everton,2,Ainsley Maitland-Niles,Ainsley Maitland-Niles,DF,FB,FB,5,5,2026-12-02
+Everton,4,Jarrad Branthwaite,Jarrad Branthwaite,DF,CB,CB,96,3,2026-12-02
+Everton,5,Michael Keane,"Michael Keane (footballer, born 1993)",DF,CB,CB,234,12,2026-12-02
+Everton,6,James Tarkowski,James Tarkowski,DF,CB,CB,156,2,2026-12-02
+Everton,8,Kiernan Dewsbury-Hall,Kiernan Dewsbury-Hall,MF,AM,AM/CM,43,0,2026-12-02
+Everton,10,Jack Grealish,Jack Grealish,MF,W,W,0,39,2026-12-02
+Everton,11,Thierno Barry,"Thierno Barry (footballer, born 2002)",FW,ST,ST,50,0,2026-12-02
+Everton,12,Mark Travers,Mark Travers,GK,GK,GK,0,6,2026-12-02
+Everton,15,Jake O'Brien,Jake O'Brien (footballer),DF,CB,CB,65,23,2026-12-02
+Everton,16,Vitalii Mykolenko,Vitaliy Mykolenko,DF,FB,FB,154,57,2026-12-02
+Everton,19,Tyrique George,Tyrique George,FW,W,W,12,0,2026-12-02
+Everton,20,Tyler Dibling,Tyler Dibling,FW,W,W,19,0,2026-12-02
+Everton,22,Brennan Johnson,Brennan Johnson,FW,W,W,12,51,2026-12-02
+Everton,23,Christian Nørgaard,Christian Nørgaard,MF,DM,DM/CM,2,41,2026-12-02
+Everton,24,Charly Alcaraz,Charly Alcaraz,MF,AM,AM/CM,26,0,2026-12-02
+Everton,30,Hayden Hackney,Hayden Hackney,MF,CM,CM,11,0,2026-12-02
+Everton,31,Tom King,"Tom King (footballer, born 1995)",GK,GK,GK,0,1,2026-12-02
+Everton,34,Merlin Röhl,Merlin Röhl,MF,W,W/CM/FB,9,0,2026-12-02
+Everton,37,James Garner,"James Garner (footballer, born 2001)",MF,CM,CM,124,6,2026-12-02
+Everton,45,Harrison Armstrong,Harrison Armstrong (footballer),MF,CM,CM,28,0,2026-12-02
+Fulham,1,Bernd Leno,Bernd Leno,GK,GK,GK,159,9,2026-12-02
+Fulham,2,Kenny Tete,Kenny Tete,DF,FB,FB,134,14,2026-12-02
+Fulham,3,Calvin Bassey,Calvin Bassey,DF,FB,FB/CB,105,49,2026-12-02
+Fulham,4,Jorge Cuenca,Jorge Cuenca,DF,CB,CB/FB,23,0,2026-12-02
+Fulham,5,Joachim Andersen,Joachim Andersen (footballer),DF,CB,CB,65,57,2026-12-02
+Fulham,6,Harrison Reed,Harrison Reed (footballer),MF,DM,DM/CM,153,0,2026-12-02
+Fulham,7,Gonzalo García,"Gonzalo García (footballer, born 2004)",FW,ST,ST,11,1,2026-12-02
+Fulham,8,César Palacios,"César Palacios (footballer, born 2004)",MF,CM,CM,9,0,2026-12-02
+Fulham,9,Rodrigo Muniz,Rodrigo Muniz (Brazilian footballer),FW,ST,ST,113,0,2026-12-02
+Fulham,10,Tom Cairney,Tom Cairney,MF,CM,CM,344,2,2026-12-02
+Fulham,11,Kevin,"Kevin (footballer, born 2003)",FW,W,W,30,0,2026-12-02
+Fulham,14,Oscar Bobb,Oscar Bobb,FW,W,W,25,32,2026-12-02
+Fulham,15,Hugo Larsson,Hugo Larsson (footballer),MF,CM,CM,0,17,2026-12-02
+Fulham,16,Sander Berge,Sander Berge,MF,DM,DM/CM,75,77,2026-12-02
+Fulham,17,Alex Iwobi,Alex Iwobi,MF,CM,CM,109,103,2026-12-02
+Fulham,18,Jonah Kusi-Asare,Jonah Kusi-Asare,FW,ST,ST,0,0,2026-12-02
+Fulham,19,Shea Charles,Shea Charles,MF,CM,CM,12,41,2026-12-02
+Fulham,20,Manuel Ángel,Manuel Ángel,MF,CM,CM,1,0,2026-12-02
+Fulham,21,Timothy Castagne,Timothy Castagne,DF,FB,FB,96,75,2026-12-02
+Fulham,22,David Affengruber,"David Affengruber (footballer, born 2001)",DF,CB,CB,6,5,2026-12-02
+Fulham,23,Benjamin Lecomte,Benjamin Lecomte,GK,GK,GK,0,0,2026-12-02
+Fulham,24,Josh King,"Josh King (footballer, born 2007)",MF,CM,CM/AM,49,0,2026-12-02
+Fulham,30,Ryan Sessegnon,Ryan Sessegnon,MF,FB,FB/W/CM,154,0,2026-12-02
+Fulham,32,Emile Smith Rowe,Emile Smith Rowe,MF,AM,AM/CM,75,3,2026-12-02
+Fulham,33,Antonee Robinson,Antonee Robinson,DF,FB,FB,202,64,2026-12-02
+Fulham,36,Alex Borto,Alex Borto,GK,GK,GK,0,0,2026-12-02
+Hull,1,Jack Butland,Jack Butland,GK,GK,GK,0,9,2026-12-02
+Hull,2,Lewie Coyle,Lewie Coyle,DF,FB,FB/CB,227,0,2026-12-02
+Hull,3,Ryan Giles,Ryan Giles,DF,FB,FB,54,0,2026-12-02
+Hull,4,Charlie Hughes,"Charlie Hughes (footballer, born 2003)",DF,CB,CB,65,0,2026-12-02
+Hull,5,Hidemasa Morita,Hidemasa Morita,MF,DM,DM/CM,2,40,2026-12-02
+Hull,6,Semi Ajayi,Semi Ajayi,DF,CB,CB,23,61,2026-12-02
+Hull,7,Sorba Thomas,Sorba Thomas,FW,W,W,7,32,2026-12-02
+Hull,8,Eliot Matazo,Eliot Matazo,MF,CM,CM,7,0,2026-12-02
+Hull,9,Oli McBurnie,Oli McBurnie,FW,ST,ST,49,22,2026-12-02
+Hull,10,Mohamed Belloumi,Mohamed Belloumi,FW,W,W,38,4,2026-12-02
+Hull,11,Joe Gelhardt,Joe Gelhardt,MF,AM,AM/CM,2,0,2026-12-02
+Hull,12,Dillon Phillips,Dillon Phillips,GK,GK,GK,1,0,2026-12-02
+Hull,14,Jens Hjertø-Dahl,Jens Hjertø-Dahl,MF,CM,CM,1,0,2026-12-02
+Hull,15,John Egan,"John Egan (footballer, born 1992)",DF,CB,CB,65,41,2026-12-02
+Hull,17,Paddy McNair,Paddy McNair,DF,CB,CB,13,85,2026-12-02
+Hull,18,Brooke Norton-Cuffy,Brooke Norton-Cuffy,DF,FB,FB,8,0,2026-12-02
+Hull,19,Konstantinos Tzolakis,Konstantinos Tzolakis,GK,GK,GK,10,14,2026-12-02
+Hull,20,Óscar Zambrano,Óscar Zambrano,MF,DM,DM/CM,0,1,2026-12-02
+Hull,21,Elliot Stroud,Elliot Stroud,FW,FB,FB,10,8,2026-12-02
+Hull,22,Lucas Herrington,Lucas Herrington,DF,CB,CB,8,9,2026-12-02
+Hull,23,Matt Targett,Matt Targett,DF,FB,FB,1,0,2026-12-02
+Hull,24,Darko Gyabi,Darko Gyabi,MF,CM,CM,20,0,2026-12-02
+Hull,25,Matt Crooks,Matt Crooks,MF,CM,CM,50,0,2026-12-02
+Hull,26,Kieran Dowell,Kieran Dowell,MF,CM,CM,13,0,2026-12-02
+Hull,27,Regan Slater,Regan Slater,MF,CM,CM,196,0,2026-12-02
+Hull,28,Ilyas Ansah,Ilyas Ansah,FW,ST,ST,1,0,2026-12-02
+Hull,29,Lucas Gourna-Douath,Lucas Gourna-Douath,MF,DM,DM/CM,3,0,2026-12-02
+Hull,32,Nobel Mendy,Nobel Mendy,DF,CB,CB/FB,7,2,2026-12-02
+Hull,33,Abdülkadir Ömür,Abdülkadir Ömür,MF,AM,AM/CM/W,36,14,2026-12-02
+Hull,36,Christos Mouzakitis,Christos Mouzakitis,MF,CM,CM,1,12,2026-12-02
+Hull,42,Tim Iroegbunam,Tim Iroegbunam,MF,DM,DM/CM,6,0,2026-12-02
+Hull,47,Robinio Vaz,Robinio Vaz,FW,ST,ST,0,0,2026-12-02
+Hull,50,Mohamed-Ali Cho,Mohamed-Ali Cho,FW,ST,ST,4,0,2026-12-02
+Ipswich,1,Alex Palmer,Alex Palmer,GK,GK,GK,23,0,2026-12-02
+Ipswich,2,Darnell Furlong,Darnell Furlong,DF,FB,FB,41,0,2026-12-02
+Ipswich,3,Leif Davis,Leif Davis,DF,FB,FB,168,0,2026-12-02
+Ipswich,4,Cédric Kipré,Cédric Kipré,DF,CB,CB,0,1,2026-12-02
+Ipswich,5,Azor Matusiwa,Azor Matusiwa,MF,DM,DM/CM,45,0,2026-12-02
+Ipswich,6,Issa Diop,Issa Diop (footballer),DF,CB,CB,7,13,2026-12-02
+Ipswich,7,Abdul Fatawu,Abdul Fatawu,FW,W,W,1,32,2026-12-02
+Ipswich,8,Sindre Walle Egeli,Sindre Walle Egeli,FW,ST,ST,29,1,2026-12-02
+Ipswich,9,Zian Flemming,Zian Flemming,FW,ST,ST/AM/CM,5,0,2026-12-02
+Ipswich,10,Julio Enciso,"Julio Enciso (footballer, born 2004)",FW,AM,AM/CM/ST,9,40,2026-12-02
+Ipswich,11,Jaden Philogene,Jaden Philogene,FW,W,W,46,0,2026-12-02
+Ipswich,12,Florentino Luís,Florentino Luís,MF,DM,DM/CM,6,0,2026-12-02
+Ipswich,14,Jack Taylor,"Jack Taylor (footballer, born 1998)",MF,DM,DM/CM,104,11,2026-12-02
+Ipswich,19,Emersonn,Emersonn,FW,ST,ST,12,0,2026-12-02
+Ipswich,20,Kasey McAteer,Kasey McAteer,FW,AM,AM/CM/W,29,8,2026-12-02
+Ipswich,23,Saša Lukić,Saša Lukić,MF,DM,DM/CM,9,67,2026-12-02
+Ipswich,24,Jacob Greaves,Jacob Greaves,DF,CB,CB,49,0,2026-12-02
+Ipswich,25,Exequiel Palacios,Exequiel Palacios,MF,CM,CM,8,43,2026-12-02
+Ipswich,26,Dara O'Shea,Dara O'Shea,DF,CB,CB,94,50,2026-12-02
+Ipswich,27,David Button,David Button,GK,GK,GK,0,0,2026-12-02
+Ipswich,28,Christian Walton,Christian Walton,GK,GK,GK,111,0,2026-12-02
+Ipswich,29,Chuba Akpom,Chuba Akpom,FW,ST,ST,2,0,2026-12-02
+Ipswich,32,Marcelino Núñez,Marcelino Núñez,MF,CM,CM,38,34,2026-12-02
+Ipswich,33,Anis Mehmeti,Anis Mehmeti,FW,AM,AM/CM/W,18,9,2026-12-02
+Ipswich,37,Kjell Scherpen,Kjell Scherpen,GK,GK,GK,4,0,2026-12-02
+Ipswich,38,Daizen Maeda,Daizen Maeda,FW,W,W/ST,10,34,2026-12-02
+Ipswich,42,Abdoul Ouattara,Abdoul Ouattara,DF,FB,FB/CM,8,0,2026-12-02
+Ipswich,47,Jack Clarke,"Jack Clarke (footballer, born 2000)",FW,W,W,87,0,2026-12-02
+Leeds United,1,James Trafford,James Trafford,GK,GK,GK,12,5,2026-12-02
+Leeds United,2,Jayden Bogle,Jayden Bogle,DF,FB,FB,88,0,2026-12-02
+Leeds United,3,Gabriel Gudmundsson,Gabriel Gudmundsson,DF,FB,FB,33,33,2026-12-02
+Leeds United,4,Ethan Ampadu,Ethan Ampadu,MF,DM,DM/CM,120,68,2026-12-02
+Leeds United,5,Tarik Muharemović,Tarik Muharemović,DF,CB,CB,12,22,2026-12-02
+Leeds United,6,Joe Rodon,Joe Rodon,DF,CB,CB,81,64,2026-12-02
+Leeds United,7,Daniel James,Daniel James (footballer),MF,W,W/FB,132,70,2026-12-02
+Leeds United,8,Sean Longstaff,Sean Longstaff,MF,CM,CM,31,0,2026-12-02
+Leeds United,9,Dominic Calvert-Lewin,Dominic Calvert-Lewin,FW,ST,ST,47,15,2026-12-02
+Leeds United,10,Harry Wilson,"Harry Wilson (footballer, born 1997)",MF,W,W,3,71,2026-12-02
+Leeds United,11,Brenden Aaronson,Brenden Aaronson,MF,AM,AM/CM/W,129,59,2026-12-02
+Leeds United,14,Lukas Nmecha,Lukas Nmecha,FW,ST,ST,31,7,2026-12-02
+Leeds United,15,Jaka Bijol,Jaka Bijol,DF,CB,CB/DM/CM,30,78,2026-12-02
+Leeds United,16,Michael Zetterer,Michael Zetterer,GK,GK,GK,0,0,2026-12-02
+Leeds United,18,Anton Stach,Anton Stach,MF,CM,CM,40,5,2026-12-02
+Leeds United,19,Noah Okafor,Noah Okafor,FW,ST,ST/W,38,26,2026-12-02
+Leeds United,21,Alex Cairns,Alex Cairns,GK,GK,GK,1,0,2026-12-02
+Leeds United,22,Ao Tanaka,Ao Tanaka,MF,CM,CM,82,47,2026-12-02
+Leeds United,23,Jean-Mattéo Bahoya,Jean-Mattéo Bahoya,FW,W,W/AM/CM,0,0,2026-12-02
+Leeds United,24,James Justin,James Justin,DF,FB,FB/CB,40,1,2026-12-02
+Leeds United,26,Melvin Bard,Melvin Bard,DF,FB,FB,0,0,2026-12-02
+Leeds United,30,Nico Elvedi,Nico Elvedi,DF,CB,CB,10,79,2026-12-02
+Leeds United,44,Ilia Gruev,"Ilia Gruev (footballer, born 2000)",MF,DM,DM/CM,75,33,2026-12-02
+Leeds United,65,Jayden Lienou,Jayden Lienou,DF,CB,CB,0,0,2026-12-02
+Liverpool,1,Alisson Becker,Alisson Becker,GK,GK,GK,267,83,2026-12-02
+Liverpool,2,Joe Gomez,Joe Gomez,DF,CB,CB,174,15,2026-12-02
+Liverpool,3,Wataru Endo,Wataru Endo,MF,DM,DM/CM/CB,57,73,2026-12-02
+Liverpool,4,Virgil van Dijk,Virgil van Dijk,DF,CB,CB,284,100,2026-12-02
+Liverpool,5,Jérémy Jacquet,Jérémy Jacquet,DF,CB,CB,12,4,2026-12-02
+Liverpool,6,Milos Kerkez,Milos Kerkez,DF,FB,FB,46,37,2026-12-02
+Liverpool,7,Florian Wirtz,Florian Wirtz,MF,AM,AM/CM/W,45,50,2026-12-02
+Liverpool,8,Dominik Szoboszlai,Dominik Szoboszlai,MF,CM,CM,115,71,2026-12-02
+Liverpool,9,Alexander Isak,Alexander Isak,FW,ST,ST,25,64,2026-12-02
+Liverpool,10,Alexis Mac Allister,Alexis Mac Allister,MF,CM,CM,117,59,2026-12-02
+Liverpool,12,Conor Bradley,Conor Bradley,DF,FB,FB,45,30,2026-12-02
+Liverpool,14,Federico Chiesa,Federico Chiesa,FW,ST,ST,33,51,2026-12-02
+Liverpool,15,Giovanni Leoni,Giovanni Leoni,DF,CB,CB,0,0,2026-12-02
+Liverpool,18,Cody Gakpo,Cody Gakpo,FW,W,W/ST,135,58,2026-12-02
+Liverpool,21,Kostas Tsimikas,Kostas Tsimikas,DF,FB,FB,70,57,2026-12-02
+Liverpool,22,Hugo Ekitike,Hugo Ekitike,FW,ST,ST,28,8,2026-12-02
+Liverpool,23,Víctor Muñoz,"Víctor Muñoz (footballer, born 2003)",FW,W,W,11,5,2026-12-02
+Liverpool,25,Giorgi Mamardashvili,Giorgi Mamardashvili,GK,GK,GK,10,44,2026-12-02
+Liverpool,28,Freddie Woodman,Freddie Woodman,GK,GK,GK,3,0,2026-12-02
+Liverpool,29,Bradley Barcola,Bradley Barcola,FW,ST,ST,10,34,2026-12-02
+Liverpool,30,Jeremie Frimpong,Jeremie Frimpong,DF,FB,FB/W,28,15,2026-12-02
+Liverpool,33,Ronald Araújo,Ronald Araújo,DF,CB,CB/FB,0,31,2026-12-02
+Liverpool,38,Ryan Gravenberch,Ryan Gravenberch,MF,DM,DM/CM,104,35,2026-12-02
+Liverpool,42,Trey Nyoni,Trey Nyoni,MF,CM,CM,16,0,2026-12-02
+Liverpool,44,Luke Chambers,"Luke Chambers (footballer, born 2004)",DF,FB,FB,0,0,2026-12-02
+Liverpool,53,James McConnell,"James McConnell (footballer, born 2004)",MF,CM,CM,3,0,2026-12-02
+Liverpool,56,Vítězslav Jaroš,Vítězslav Jaroš,GK,GK,GK,1,2,2026-12-02
+Liverpool,67,Lewis Koumas,Lewis Koumas,FW,ST,ST,10,18,2026-12-02
+Liverpool,73,Rio Ngumoha,Rio Ngumoha,FW,W,W,29,4,2026-12-02
+Liverpool,76,Jayden Danns,Jayden Danns,FW,ST,ST,3,0,2026-12-02
+Liverpool,95,Harvey Davies,Harvey Davies,GK,GK,GK,0,0,2026-12-02
+Manchester City,1,Gianluigi Donnarumma,Gianluigi Donnarumma,GK,GK,GK,45,89,2026-12-02
+Manchester City,3,Rúben Dias,Rúben Dias,DF,CB,CB,175,85,2026-12-02
+Manchester City,5,Elliot Anderson,Elliot Anderson,MF,CM,CM,11,23,2026-12-02
+Manchester City,6,Marc Guéhi,Marc Guéhi,DF,CB,CB,20,41,2026-12-02
+Manchester City,7,Iliman Ndiaye,Iliman Ndiaye,FW,W,W,9,47,2026-12-02
+Manchester City,8,Mateo Kovačić,Mateo Kovačić,MF,CM,CM,70,123,2026-12-02
+Manchester City,9,Erling Haaland,Erling Haaland,FW,ST,ST,144,61,2026-12-02
+Manchester City,10,Rayan Cherki,Rayan Cherki,MF,AM,AM/CM/W,43,20,2026-12-02
+Manchester City,11,Jérémy Doku,Jérémy Doku,FW,W,W,90,50,2026-12-02
+Manchester City,13,Marcus Bettinelli,Marcus Bettinelli,GK,GK,GK,0,0,2026-12-02
+Manchester City,17,Enzo Fernández,Enzo Fernández,MF,CM,CM,10,51,2026-12-02
+Manchester City,21,Rayan Aït-Nouri,Rayan Aït-Nouri,DF,FB,FB,17,34,2026-12-02
+Manchester City,22,Vitor Reis,Vitor Reis,DF,CB,CB,2,3,2026-12-02
+Manchester City,24,Joško Gvardiol,Joško Gvardiol,DF,CB,CB/FB,88,58,2026-12-02
+Manchester City,27,Matheus Nunes,Matheus Nunes,DF,FB,FB/CM,80,21,2026-12-02
+Manchester City,28,Gerónimo Rulli,Gerónimo Rulli,GK,GK,GK,0,10,2026-12-02
+Manchester City,32,Ayyoub Bouaddi,Ayyoub Bouaddi,MF,CM,CM,6,12,2026-12-02
+Manchester City,33,Nico O'Reilly,Nico O'Reilly,MF,FB,FB/CM,47,13,2026-12-02
+Manchester City,37,Allan,"Allan (footballer, born 2004)",FW,AM,AM/CM/W,3,1,2026-12-02
+Manchester City,42,Antoine Semenyo,Antoine Semenyo,FW,W,W,24,38,2026-12-02
+Manchester City,45,Abdukodir Khusanov,Abdukodir Khusanov,DF,CB,CB/FB,36,33,2026-12-02
+Manchester City,47,Phil Foden,Phil Foden,MF,CM,CM,231,49,2026-12-02
+Manchester City,56,Ryan McAidoo,Ryan McAidoo,FW,W,W,3,0,2026-12-02
+Manchester City,61,Kaden Braithwaite,Kaden Braithwaite,DF,CB,CB,1,0,2026-12-02
+Manchester City,75,Floyd Samba,Floyd Samba,MF,CM,CM,0,0,2026-12-02
+Manchester City,82,Rico Lewis,Rico Lewis,DF,FB,FB/DM/CM,71,5,2026-12-02
+Manchester United,1,Senne Lammens,Senne Lammens,GK,GK,GK,44,8,2026-12-02
+Manchester United,2,Diogo Dalot,Diogo Dalot,DF,FB,FB,185,42,2026-12-02
+Manchester United,3,Noussair Mazraoui,Noussair Mazraoui,DF,CB,CB,63,55,2026-12-02
+Manchester United,4,Matthijs de Ligt,Matthijs de Ligt,DF,CB,CB,43,52,2026-12-02
+Manchester United,5,Harry Maguire,Harry Maguire,DF,CB,CB,202,66,2026-12-02
+Manchester United,6,Lisandro Martínez,Lisandro Martínez,DF,CB,CB,86,40,2026-12-02
+Manchester United,7,Mason Mount,Mason Mount,MF,CM,CM,61,36,2026-12-02
+Manchester United,8,Bruno Fernandes,Bruno Fernandes,MF,AM,AM/CM,241,99,2026-12-02
+Manchester United,9,Marcus Rashford,Marcus Rashford,FW,ST,ST,293,78,2026-12-02
+Manchester United,10,Matheus Cunha,Matheus Cunha,FW,ST,ST/AM/CM/W,45,28,2026-12-02
+Manchester United,11,Joshua Zirkzee,Joshua Zirkzee,FW,ST,ST,64,8,2026-12-02
+Manchester United,12,Karl Darlow,Karl Darlow,GK,GK,GK,0,16,2026-12-02
+Manchester United,13,Patrick Dorgu,Patrick Dorgu,DF,FB,FB/W,46,16,2026-12-02
+Manchester United,15,Leny Yoro,Leny Yoro,DF,CB,CB,62,1,2026-12-02
+Manchester United,16,Amad Diallo,Amad Diallo,FW,W,W/AM/CM,76,25,2026-12-02
+Manchester United,17,Andrey Santos,Andrey Santos,MF,CM,CM,7,9,2026-12-02
+Manchester United,18,Youri Tielemans,Youri Tielemans,MF,CM,CM,11,95,2026-12-02
+Manchester United,19,Bryan Mbeumo,Bryan Mbeumo,FW,W,W/ST,45,37,2026-12-02
+Manchester United,20,Carlos Baleba,Carlos Baleba,MF,CM,CM,4,16,2026-12-02
+Manchester United,22,Tom Heaton,Tom Heaton,GK,GK,GK,0,3,2026-12-02
+Manchester United,23,Luke Shaw,Luke Shaw,DF,FB,FB/CB,242,34,2026-12-02
+Manchester United,25,Manuel Ugarte,Manuel Ugarte (footballer),MF,DM,DM/CM,51,39,2026-12-02
+Manchester United,26,Ayden Heaven,Ayden Heaven,DF,CB,CB,26,0,2026-12-02
+Manchester United,30,Benjamin Šeško,Benjamin Šeško,FW,ST,ST,34,45,2026-12-02
+Manchester United,31,Shea Lacey,Shea Lacey,FW,W,W/AM/CM,7,0,2026-12-02
+Manchester United,37,Kobbie Mainoo,Kobbie Mainoo,MF,CM,CM,88,14,2026-12-02
+Manchester United,38,Jack Fletcher,"Jack Fletcher (footballer, born 2007)",MF,CM,CM,3,0,2026-12-02
+Manchester United,39,Tyler Fletcher,Tyler Fletcher,MF,CM,CM,2,2,2026-12-02
+Manchester United,41,Harry Amass,Harry Amass,DF,FB,FB,5,0,2026-12-02
+Manchester United,45,Dermot Mee,Dermot Mee,GK,GK,GK,0,0,2026-12-02
+Newcastle United,1,Nick Pope,Nick Pope (footballer),GK,GK,GK,107,10,2026-12-02
+Newcastle United,2,Tino Livramento,Tino Livramento,DF,FB,FB,80,6,2026-12-02
+Newcastle United,3,Lewis Hall,Lewis Hall (footballer),DF,FB,FB/CM,68,9,2026-12-02
+Newcastle United,4,Sven Botman,Sven Botman,DF,CB,CB,92,0,2026-12-02
+Newcastle United,5,Fabian Schär,Fabian Schär,DF,CB,CB,211,86,2026-12-02
+Newcastle United,6,Nico González,"Nico González (footballer, born 2002)",MF,DM,DM/CM,8,0,2026-12-02
+Newcastle United,7,Joelinton,Joelinton,FW,CM,CM/W,212,8,2026-12-02
+Newcastle United,8,Aladji Bamba,Aladji Bamba,MF,DM,DM/CM,3,0,2026-12-02
+Newcastle United,9,Yoane Wissa,Yoane Wissa,FW,ST,ST/W,29,46,2026-12-02
+Newcastle United,10,William Osula,William Osula,FW,ST,ST,42,4,2026-12-02
+Newcastle United,11,Harvey Barnes,Harvey Barnes,FW,W,W,103,2,2026-12-02
+Newcastle United,12,Malick Thiaw,Malick Thiaw,DF,CB,CB,45,10,2026-12-02
+Newcastle United,14,Sean Steur,Sean Steur,MF,CM,CM,3,0,2026-12-02
+Newcastle United,17,Bazoumana Touré,Bazoumana Touré,FW,W,W,3,10,2026-12-02
+Newcastle United,19,Anthony Elanga,Anthony Elanga,FW,W,W/ST,37,36,2026-12-02
+Newcastle United,20,Matias Fernandez-Pardo,Matias Fernandez-Pardo,FW,AM,AM/CM/W/ST,4,7,2026-12-02
+Newcastle United,21,Lukáš Horníček,Lukáš Horníček,GK,GK,GK,12,3,2026-12-02
+Newcastle United,23,Jacob Murphy,Jacob Murphy,MF,W,W,227,0,2026-12-02
+Newcastle United,24,Ewen Jaouen,Ewen Jaouen,GK,GK,GK,0,0,2026-12-02
+Newcastle United,28,Joe Willock,Joe Willock,MF,CM,CM,134,0,2026-12-02
+Newcastle United,29,Mark Gillespie,Mark Gillespie (footballer),GK,GK,GK,0,0,2026-12-02
+Newcastle United,31,Aidan Harris,Aidan Harris,GK,GK,GK,0,0,2026-12-02
+Newcastle United,33,Dan Burn,Dan Burn,DF,CB,CB/FB,156,13,2026-12-02
+Newcastle United,37,Amar Dedić,Amar Dedić,DF,FB,FB,10,33,2026-12-02
+Newcastle United,41,Jacob Ramsey,Jacob Ramsey,MF,AM,AM/CM,31,0,2026-12-02
+Newcastle United,67,Lewis Miley,Lewis Miley,MF,CM,CM,65,0,2026-12-02
+Nottingham Forest,2,Ousmane Diomande,Ousmane Diomande,DF,CB,CB,5,18,2026-12-02
+Nottingham Forest,3,Neco Williams,Neco Williams,DF,FB,FB,137,62,2026-12-02
+Nottingham Forest,5,Murillo,Murillo (footballer),DF,CB,CB,101,1,2026-12-02
+Nottingham Forest,6,Ibrahim Sangaré,Ibrahim Sangaré (Ivorian footballer),MF,DM,DM/CM,63,63,2026-12-02
+Nottingham Forest,7,Callum Hudson-Odoi,Callum Hudson-Odoi,FW,W,W,94,3,2026-12-02
+Nottingham Forest,8,Nicolás Domínguez,Nicolás Domínguez,MF,CM,CM,89,11,2026-12-02
+Nottingham Forest,9,Chris Wood,"Chris Wood (footballer, born 1991)",FW,ST,ST,90,97,2026-12-02
+Nottingham Forest,10,Morgan Gibbs-White,Morgan Gibbs-White,MF,AM,AM/CM,154,10,2026-12-02
+Nottingham Forest,11,Igor Jesus,"Igor Jesus (footballer, born 2001)",FW,ST,ST,45,5,2026-12-02
+Nottingham Forest,12,John Victor,John Victor (Brazilian footballer),GK,GK,GK,5,0,2026-12-02
+Nottingham Forest,14,Dan Ndoye,Dan Ndoye,FW,W,W,33,42,2026-12-02
+Nottingham Forest,15,Arnaud Kalimuendo,Arnaud Kalimuendo,FW,ST,ST,13,0,2026-12-02
+Nottingham Forest,19,Liam Delap,Liam Delap,FW,ST,ST,9,0,2026-12-02
+Nottingham Forest,21,Xaver Schlager,Xaver Schlager,MF,CM,CM,9,59,2026-12-02
+Nottingham Forest,22,Ryan Yates,Ryan Yates,MF,CM,CM,239,0,2026-12-02
+Nottingham Forest,23,Jair Cunha,Jair Cunha,DF,CB,CB,17,2,2026-12-02
+Nottingham Forest,24,James McAtee,James McAtee,MF,CM,CM/AM,23,0,2026-12-02
+Nottingham Forest,25,Luca Netz,Luca Netz,DF,FB,FB,11,0,2026-12-02
+Nottingham Forest,26,Matz Sels,Matz Sels,GK,GK,GK,94,13,2026-12-02
+Nottingham Forest,27,Daniel Muñoz,Daniel Muñoz (footballer),DF,FB,FB,7,53,2026-12-02
+Nottingham Forest,31,Nikola Milenković,Nikola Milenković,DF,CB,CB,82,73,2026-12-02
+Nottingham Forest,33,Steven Benda,Steven Benda,GK,GK,GK,0,0,2026-12-02
+Nottingham Forest,34,Ola Aina,Ola Aina,DF,FB,FB,81,51,2026-12-02
+Nottingham Forest,37,Nicolò Savona,Nicolò Savona,DF,FB,FB/CB,14,0,2026-12-02
+Sunderland,4,Kevin Danso,Kevin Danso,DF,CB,CB,0,40,2026-12-02
+Sunderland,5,Dan Ballard,Dan Ballard (footballer),DF,CB,CB,115,34,2026-12-02
+Sunderland,6,Dayann Methalie,Dayann Methalie,DF,FB,FB,2,0,2026-12-02
+Sunderland,7,Chemsdine Talbi,Chemsdine Talbi,FW,W,W,32,10,2026-12-02
+Sunderland,8,Alan Browne,Alan Browne (footballer),MF,CM,CM,22,39,2026-12-02
+Sunderland,9,Brian Brobbey,Brian Brobbey,FW,ST,ST,39,17,2026-12-02
+Sunderland,10,Nilson Angulo,Nilson Angulo,FW,W,W/CM,16,21,2026-12-02
+Sunderland,11,Chris Rigg,Chris Rigg,MF,AM,AM/CM,89,0,2026-12-02
+Sunderland,12,Thomas Meunier,Thomas Meunier,DF,FB,FB,8,83,2026-12-02
+Sunderland,13,Luke O'Nien,Luke O'Nien,MF,CM,CM/CB,280,0,2026-12-02
+Sunderland,14,Romaine Mundle,Romaine Mundle,FW,W,W,48,0,2026-12-02
+Sunderland,15,Omar Alderete,Omar Alderete,DF,CB,CB/FB,37,42,2026-12-02
+Sunderland,17,Reinildo,Reinildo Mandava,DF,FB,FB,36,56,2026-12-02
+Sunderland,18,Wilson Isidor,Wilson Isidor,FW,ST,ST,56,11,2026-12-02
+Sunderland,19,Habib Diarra,Habib Diarra,MF,CM,CM,23,24,2026-12-02
+Sunderland,20,Nordi Mukiele,Nordi Mukiele,DF,FB,FB/CB,39,1,2026-12-02
+Sunderland,21,Simon Moore,Simon Moore (footballer),GK,GK,GK,4,5,2026-12-02
+Sunderland,22,Robin Roefs,Robin Roefs,GK,GK,GK,44,1,2026-12-02
+Sunderland,27,Noah Sadiki,Noah Sadiki,MF,DM,DM/CM,42,26,2026-12-02
+Sunderland,28,Enzo Le Fée,Enzo Le Fée,MF,CM,CM,46,0,2026-12-02
+Sunderland,29,Jules Ahoka,Jules Ahoka,MF,CM,CM,2,0,2026-12-02
+Sunderland,31,Melker Ellborg,Melker Ellborg,GK,GK,GK,3,0,2026-12-02
+Sunderland,32,Trai Hume,Trai Hume,DF,FB,FB,167,37,2026-12-02
+Sunderland,34,Granit Xhaka,Granit Xhaka,MF,DM,DM/CM,43,0,2026-12-02
+Sunderland,37,Jocelin Ta Bi,Jocelin Ta Bi,FW,W,W,3,0,2026-12-02
+Sunderland,39,Malick Fofana,Malick Fofana,FW,W,W,5,6,2026-12-02
+Sunderland,46,Abdoullah Ba,Abdoullah Ba,MF,CM,CM/ST,66,1,2026-12-02
+Sunderland,50,Juan Riquelme Angulo,Juan Riquelme Angulo,FW,ST,ST,1,3,2026-12-02
+Sunderland,57,Timur Tutyerov,Timur Tutyerov,FW,W,W/ST,2,0,2026-12-02
+Tottenham,3,Andy Robertson,Andy Robertson,DF,FB,FB,10,103,2026-12-02
+Tottenham,4,Tosin Adarabioyo,Tosin Adarabioyo,DF,CB,CB,2,0,2026-12-02
+Tottenham,5,Marcos Senesi,Marcos Senesi,DF,CB,CB,3,5,2026-12-02
+Tottenham,6,Jan Paul van Hecke,Jan Paul van Hecke,DF,CB,CB,9,20,2026-12-02
+Tottenham,7,Xavi Simons,Xavi Simons,MF,AM,AM/CM/W,41,34,2026-12-02
+Tottenham,8,Conor Gallagher,Conor Gallagher,MF,CM,CM,26,22,2026-12-02
+Tottenham,9,Richarlison,Richarlison,FW,ST,ST,103,54,2026-12-02
+Tottenham,10,James Maddison,James Maddison,MF,AM,AM/CM,70,7,2026-12-02
+Tottenham,11,Mathys Tel,Mathys Tel,FW,ST,ST,38,0,2026-12-02
+Tottenham,13,Destiny Udogie,Destiny Udogie,DF,FB,FB,76,12,2026-12-02
+Tottenham,14,Archie Gray,Archie Gray,MF,CM,CM/FB/CB,63,0,2026-12-02
+Tottenham,15,Lucas Bergvall,Lucas Bergvall,MF,CM,CM,55,18,2026-12-02
+Tottenham,16,Sandro Tonali,Sandro Tonali,MF,CM,CM,10,38,2026-12-02
+Tottenham,17,Sávio,"Sávio (footballer, born 2004)",FW,W,W,4,13,2026-12-02
+Tottenham,18,Mateus Fernandes,Mateus Fernandes (footballer),MF,CM,CM,12,1,2026-12-02
+Tottenham,19,Dominic Solanke,Dominic Solanke,FW,ST,ST,53,5,2026-12-02
+Tottenham,20,Mohammed Kudus,Mohammed Kudus,FW,W,W/AM/CM,23,46,2026-12-02
+Tottenham,21,Dejan Kulusevski,Dejan Kulusevski,FW,AM,AM/CM/W,72,47,2026-12-02
+Tottenham,22,Omar Marmoush,Omar Marmoush,FW,ST,ST,0,59,2026-12-02
+Tottenham,23,Pedro Porro,Pedro Porro,DF,FB,FB,109,26,2026-12-02
+Tottenham,27,Mykhailo Mudryk,Mykhailo Mudryk,FW,W,W,0,28,2026-12-02
+Tottenham,28,Wilson Odobert,Wilson Odobert,FW,AM,AM/CM/W,40,0,2026-12-02
+Tottenham,30,Rodrigo Bentancur,Rodrigo Bentancur,MF,CM,CM,115,82,2026-12-02
+Tottenham,31,Antonín Kinský,"Antonín Kinský (footballer, born 2003)",GK,GK,GK,23,2,2026-12-02
+Tottenham,33,Ben Davies,"Ben Davies (footballer, born 1993)",DF,FB,FB/CB,247,106,2026-12-02
+Tottenham,37,Micky van de Ven,Micky van de Ven,DF,CB,CB/FB,84,30,2026-12-02
+Tottenham,39,Martin Dúbravka,Martin Dúbravka,GK,GK,GK,0,61,2026-12-02
+Tottenham,40,Brandon Austin,Brandon Austin,GK,GK,GK,1,0,2026-12-02
+Tottenham,68,Luca Williams-Barnett,Luca Williams-Barnett,MF,CM,CM/ST,4,0,2026-12-02

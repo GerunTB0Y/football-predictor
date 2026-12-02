@@ -12,7 +12,7 @@ any code.
 
 **File names** are the club or player name in lower case, with accents removed
 and spaces replaced by `-`. `Martin Ødegaard` → `martin-odegaard.png`.
-[`FILENAMES.md`](FILENAMES.md) lists the exact name for all 20 clubs and 360 players.
+[`FILENAMES.md`](FILENAMES.md) lists the exact name for every club and player in the current squads.
 
 **Formats:** `.png`, `.jpg`, `.jpeg`, `.webp` or `.svg`. Square images work
 best for photos. Keep each file small (under ~100 KB) so the app stays fast.
