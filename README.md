@@ -73,6 +73,26 @@ appearances for the club and international caps from their own Wikipedia
 article (`--squads` refreshes only the squads; it takes a few minutes because
 it pauses between requests). Then re-run Modules 1–4 below to retrain the model.
 
+### Automatic updates
+
+You don't need to run any of this by hand to keep the website current. The
+GitHub Actions workflow in `.github/workflows/update-data.yml` does it:
+
+| When | What it does |
+|---|---|
+| Every day, 06:00 UTC | Downloads the latest results and manager changes |
+| Every Monday, 07:00 UTC | Also refreshes squads and retrains the model |
+
+If anything changed it commits to `main`, and Streamlit Cloud redeploys the
+app, so predictions use form, Elo and head-to-head up to the latest matchday.
+To run it now: GitHub → **Actions** → **Update data** → **Run workflow** (tick
+"Also refresh squads and retrain the model" for the full update).
+
+Because the workflow commits to `main`, run `git pull` before pushing your own
+changes. Manager tactics (`data/manager_tactics.csv`) are still written by
+hand: a new manager shows up automatically, but their formation and style
+notes need a new row.
+
 ---
 
 ## Running the pipeline
