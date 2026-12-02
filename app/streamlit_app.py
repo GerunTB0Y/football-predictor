@@ -412,14 +412,14 @@ def predict(home_team: str, away_team: str, df: pd.DataFrame) -> tuple[float, fl
 def _form_badge(result: str) -> str:
     """Return a coloured badge for a single W/D/L result."""
     cfg = {
-        "W": ("#198754", "W"),
-        "D": ("#fd7e14", "D"),
-        "L": ("#dc3545", "L"),
+        "W": ("#34d399", "W"),
+        "D": ("#fb923c", "D"),
+        "L": ("#f87171", "L"),
     }
-    colour, text = cfg.get(result, ("#6c757d", "?"))
+    colour, text = cfg.get(result, ("#94a3b8", "?"))
     return (
         f"<span style='display:inline-block; width:28px; height:28px; "
-        f"border-radius:50%; background:{colour}; color:white; "
+        f"border-radius:50%; background:{colour}; color:#0a1020; "
         f"text-align:center; line-height:28px; font-weight:700; "
         f"font-size:0.75rem; margin:2px;'>{text}</span>"
     )
@@ -428,20 +428,20 @@ def _form_badge(result: str) -> str:
 def _form_strip(results: list[str]) -> str:
     """Render a row of form badges."""
     if not results:
-        return "<span style='color:#6c757d;'>No data</span>"
+        return "<span style='color:var(--fp-muted);'>No data</span>"
     return "".join(_form_badge(r) for r in results)
 
 
-def _metric_card(title: str, value: str, delta: str = "", colour: str = "#3b82d4") -> str:
+def _metric_card(title: str, value: str, delta: str = "", colour: str = "#60a5fa") -> str:
     """Render a small metric card."""
     delta_html = (
-        f"<div style='font-size:0.75rem; color:#6c757d; margin-top:2px;'>{delta}</div>"
+        f"<div style='font-size:0.75rem; color:var(--fp-muted); margin-top:2px;'>{delta}</div>"
         if delta else ""
     )
     return (
-        f"<div style='background:#f7f8fa; border:1px solid #e5e7eb; border-radius:8px; "
+        f"<div style='background:var(--fp-panel-2); border:1px solid var(--fp-border); border-radius:8px; "
         f"padding:12px 16px; text-align:center;'>"
-        f"<div style='font-size:0.75rem; color:#57606a; margin-bottom:4px;'>{title}</div>"
+        f"<div style='font-size:0.75rem; color:var(--fp-muted); margin-bottom:4px;'>{title}</div>"
         f"<div style='font-size:1.5rem; font-weight:700; color:{colour};'>{value}</div>"
         f"{delta_html}"
         f"</div>"
@@ -453,7 +453,7 @@ def _h_bar(value: float, max_val: float, colour: str) -> str:
     pct = (value / max_val * 100) if max_val > 0 else 0
     return (
         f"<div style='display:flex; align-items:center; gap:8px;'>"
-        f"<div style='flex:1; background:#e9ecef; border-radius:4px; height:10px;'>"
+        f"<div style='flex:1; background:var(--fp-border); border-radius:4px; height:10px;'>"
         f"<div style='background:{colour}; width:{pct:.1f}%; height:10px; border-radius:4px;'></div>"
         f"</div>"
         f"<span style='font-size:0.85rem; min-width:36px;'>{value:.2f}</span>"
@@ -516,7 +516,7 @@ def _render_fans_tab(
                 "Home Form",
                 f"{hf_val:.0f} pts" if not np.isnan(hf_val) else "N/A",
                 f"Away: {af_val:.0f} pts" if not np.isnan(af_val) else "",
-                "#1a7f4b",
+                "#34d399",
             ),
             unsafe_allow_html=True,
         )
@@ -526,7 +526,7 @@ def _render_fans_tab(
                 "Home Win Rate",
                 f"{hhr:.0%}" if not np.isnan(hhr) else "N/A",
                 "at home this season",
-                "#1565c0",
+                "#60a5fa",
             ),
             unsafe_allow_html=True,
         )
@@ -536,7 +536,7 @@ def _render_fans_tab(
                 "Away Win Rate",
                 f"{aar:.0%}" if not np.isnan(aar) else "N/A",
                 "on road this season",
-                "#7c5cd8",
+                "#a78bfa",
             ),
             unsafe_allow_html=True,
         )
@@ -546,7 +546,7 @@ def _render_fans_tab(
                 "H2H Home Wins",
                 f"{h2h_hw:.0%}" if not np.isnan(h2h_hw) else "N/A",
                 "in recent meetings",
-                "#fd7e14",
+                "#fb923c",
             ),
             unsafe_allow_html=True,
         )
@@ -587,19 +587,19 @@ def _render_analysts_tab(
     table_html = (
         "<table style='width:100%; border-collapse:collapse; font-size:0.9rem;'>"
         "<thead><tr>"
-        f"<th style='text-align:left; padding:8px; border-bottom:2px solid #e5e7eb;'>Metric</th>"
-        f"<th style='text-align:center; padding:8px; border-bottom:2px solid #e5e7eb;'>🏠 {home_team}</th>"
-        f"<th style='text-align:center; padding:8px; border-bottom:2px solid #e5e7eb;'>✈️ {away_team}</th>"
+        f"<th style='text-align:left; padding:8px; border-bottom:2px solid var(--fp-border);'>Metric</th>"
+        f"<th style='text-align:center; padding:8px; border-bottom:2px solid var(--fp-border);'>🏠 {home_team}</th>"
+        f"<th style='text-align:center; padding:8px; border-bottom:2px solid var(--fp-border);'>✈️ {away_team}</th>"
         "</tr></thead><tbody>"
     )
     for metric, hval, aval, mx in rows:
         h_safe = hval if not (isinstance(hval, float) and np.isnan(hval)) else 0.0
         a_safe = aval if not (isinstance(aval, float) and np.isnan(aval)) else 0.0
         table_html += (
-            f"<tr style='border-bottom:1px solid #f0f0f0;'>"
-            f"<td style='padding:8px; color:#57606a;'>{metric}</td>"
-            f"<td style='padding:8px;'>{_h_bar(h_safe, mx, '#1a7f4b')}</td>"
-            f"<td style='padding:8px;'>{_h_bar(a_safe, mx, '#1565c0')}</td>"
+            f"<tr style='border-bottom:1px solid var(--fp-border);'>"
+            f"<td style='padding:8px; color:var(--fp-muted);'>{metric}</td>"
+            f"<td style='padding:8px;'>{_h_bar(h_safe, mx, '#34d399')}</td>"
+            f"<td style='padding:8px;'>{_h_bar(a_safe, mx, '#60a5fa')}</td>"
             f"</tr>"
         )
     table_html += "</tbody></table>"
@@ -623,7 +623,7 @@ def _render_analysts_tab(
     with pa_col2:
         margin = max(prob_h, prob_d, prob_a) - sorted([prob_h, prob_d, prob_a])[-2]
         st.markdown(
-            _metric_card("Margin", f"{margin:.1%}", "over 2nd outcome", "#3b82d4"),
+            _metric_card("Margin", f"{margin:.1%}", "over 2nd outcome", "#60a5fa"),
             unsafe_allow_html=True,
         )
         fd = features.get("form_diff", np.nan)
@@ -632,7 +632,7 @@ def _render_analysts_tab(
                 "Form Diff",
                 f"{fd:+.0f}" if not np.isnan(fd) else "N/A",
                 "home − away pts",
-                "#7c5cd8" if not np.isnan(fd) and fd >= 0 else "#dc3545",
+                "#a78bfa" if not np.isnan(fd) and fd >= 0 else "#f87171",
             ),
             unsafe_allow_html=True,
         )
@@ -713,15 +713,15 @@ def _render_coaches_tab(
     if not np.isnan(rd):
         if abs(rd) <= 1:
             rest_msg = "⚖️ Both teams are equally rested."
-            rest_col = "#198754"
+            rest_col = "#34d399"
         elif rd > 0:
             rest_msg = f"💤 **{home_team}** has {rd:.0f} more rest days — fresher side."
-            rest_col = "#1a7f4b"
+            rest_col = "#34d399"
         else:
             rest_msg = f"💤 **{away_team}** has {abs(rd):.0f} more rest days — fresher side."
-            rest_col = "#1565c0"
+            rest_col = "#60a5fa"
         st.markdown(
-            f"<div style='padding:12px 16px; background:#f0fff4; border-left:4px solid {rest_col}; "
+            f"<div style='padding:12px 16px; background:rgba(34,197,94,0.10); border-left:4px solid {rest_col}; "
             f"border-radius:4px; margin-bottom:16px;'>{rest_msg}</div>",
             unsafe_allow_html=True,
         )
@@ -731,7 +731,7 @@ def _render_coaches_tab(
 
     def _scout_section(team_name: str, is_home: bool) -> None:
         icon = "🏠" if is_home else "✈️"
-        colour = "#1a7f4b" if is_home else "#1565c0"
+        colour = "#34d399" if is_home else "#60a5fa"
         venue_label = "Home" if is_home else "Away"
 
         form = features.get("home_form" if is_home else "away_form", np.nan)
@@ -777,7 +777,7 @@ def _render_coaches_tab(
             )
         with m4:
             st.markdown(
-                _metric_card("Goals conceded avg", f"{gcc:.2f}" if not np.isnan(gcc) else "N/A", "last 5 games", "#dc3545" if not np.isnan(gcc) and gcc > 1.5 else "#198754"),
+                _metric_card("Goals conceded avg", f"{gcc:.2f}" if not np.isnan(gcc) else "N/A", "last 5 games", "#f87171" if not np.isnan(gcc) and gcc > 1.5 else "#34d399"),
                 unsafe_allow_html=True,
             )
 
@@ -808,17 +808,17 @@ def _render_coaches_tab(
         hh1, hh2, hh3 = st.columns(3)
         with hh1:
             st.markdown(
-                _metric_card(f"{home_team} Wins", f"{h2h_home_wins:.0%}" if not np.isnan(h2h_home_wins) else "N/A", f"{round(h2h_home_wins * total) if not np.isnan(h2h_home_wins) else '?'} of {total}", "#1a7f4b"),
+                _metric_card(f"{home_team} Wins", f"{h2h_home_wins:.0%}" if not np.isnan(h2h_home_wins) else "N/A", f"{round(h2h_home_wins * total) if not np.isnan(h2h_home_wins) else '?'} of {total}", "#34d399"),
                 unsafe_allow_html=True,
             )
         with hh2:
             st.markdown(
-                _metric_card("Draws", f"{h2h_draws:.0%}" if not np.isnan(h2h_draws) else "N/A", f"{round(h2h_draws * total) if not np.isnan(h2h_draws) else '?'} of {total}", "#6c757d"),
+                _metric_card("Draws", f"{h2h_draws:.0%}" if not np.isnan(h2h_draws) else "N/A", f"{round(h2h_draws * total) if not np.isnan(h2h_draws) else '?'} of {total}", "#94a3b8"),
                 unsafe_allow_html=True,
             )
         with hh3:
             st.markdown(
-                _metric_card(f"{away_team} Wins", f"{away_wins_frac:.0%}", f"{round(away_wins_frac * total)} of {total}", "#1565c0"),
+                _metric_card(f"{away_team} Wins", f"{away_wins_frac:.0%}", f"{round(away_wins_frac * total)} of {total}", "#60a5fa"),
                 unsafe_allow_html=True,
             )
 
@@ -907,7 +907,28 @@ SUB_COVER_WEIGHT = 0.5         # a like-for-like substitute halves the impact of
 
 
 def _team_style(team: str) -> tuple[str, str]:
-    return TEAM_STYLE.get(team, (team[:3].upper(), "#57606a"))
+    return TEAM_STYLE.get(team, (team[:3].upper(), "#64748b"))
+
+
+def _luminance(hex_colour: str) -> float:
+    h = hex_colour.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    lin = lambda c: c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def display_colour(team: str) -> str:
+    """Club colour that stays visible on the dark background (very dark kits use their trim)."""
+    colour = _team_style(team)[1]
+    if _luminance(colour) >= 0.05:
+        return colour
+    trim = TEAM_TRIM.get(team, "#e2e8f0")
+    return trim if _luminance(trim) >= 0.05 else "#e2e8f0"
+
+
+def _text_on(hex_colour: str) -> str:
+    """Dark or light text, whichever reads better on the given colour."""
+    return "#0a1020" if _luminance(hex_colour) > 0.35 else "#ffffff"
 
 
 # ---------------------------------------------------------------------------
@@ -1253,7 +1274,7 @@ def _render_match_header(home_team: str, away_team: str, features: dict) -> None
     def _side(team: str, venue: str, last5: list[str]) -> str:
         mgr = manager_record(team)
         mgr_line = (
-            f"<div style='font-size:0.8rem; color:#57606a; margin-top:2px;'>👔 {mgr['name']}"
+            f"<div style='font-size:0.8rem; color:var(--fp-muted); margin-top:2px;'>👔 {mgr['name']}"
             f"{' (caretaker)' if mgr['caretaker'] else ''}</div>" if mgr else ""
         )
         return (
@@ -1262,16 +1283,18 @@ def _render_match_header(home_team: str, away_team: str, features: dict) -> None
             f"justify-content:center;'>{club_badge_html(team, 66)}</div>"
             f"<div style='font-size:1.15rem; font-weight:700;'>{team}</div>"
             f"{mgr_line}"
-            f"<div style='font-size:0.8rem; color:#57606a; margin:2px 0 6px;'>{venue}</div>"
+            f"<div style='font-size:0.8rem; color:var(--fp-muted); margin:2px 0 6px;'>{venue}</div>"
             f"<div>{_form_strip(last5)}</div>"
             f"</div>"
         )
 
+    home_glow, away_glow = display_colour(home_team), display_colour(away_team)
     st.markdown(
-        "<div style='display:flex; align-items:center; gap:12px; padding:18px 12px; "
-        "border:1px solid #e5e7eb; border-radius:12px; background:#ffffff; margin-bottom:16px;'>"
+        "<div class='fp-scoreboard' style='display:flex; align-items:center; gap:12px; padding:22px 12px; "
+        f"background: linear-gradient(90deg, {home_glow}38 0%, var(--fp-panel) 38%, "
+        f"var(--fp-panel) 62%, {away_glow}38 100%);'>"
         + _side(home_team, "Home", features.get("home_last5", []))
-        + "<div style='font-size:0.9rem; color:#8c959f; font-weight:600;'>VS</div>"
+        + "<div class='fp-vs'>VS</div>"
         + _side(away_team, "Away", features.get("away_last5", []))
         + "</div>",
         unsafe_allow_html=True,
@@ -1280,27 +1303,30 @@ def _render_match_header(home_team: str, away_team: str, features: dict) -> None
 
 def _render_outcome_bar(home_team: str, away_team: str, probs: tuple[float, float, float]) -> None:
     prob_h, prob_d, prob_a = probs
+    home_c, away_c = display_colour(home_team), display_colour(away_team)
+    if home_c == away_c:                      # two clubs in the same colour
+        away_c = "#e2e8f0"
     outcomes = [
-        (f"{home_team} win", prob_h, _team_style(home_team)[1]),
-        ("Draw", prob_d, "#8c959f"),
-        (f"{away_team} win", prob_a, _team_style(away_team)[1]),
+        (f"{home_team} win", prob_h, home_c),
+        ("Draw", prob_d, "#64748b"),
+        (f"{away_team} win", prob_a, away_c),
     ]
     label, conf, _ = max(outcomes, key=lambda o: o[1])
     if conf >= 0.55:
-        conf_text, conf_colour = "High confidence", "#198754"
+        conf_text, conf_colour = "High confidence", "#34d399"
     elif conf >= 0.40:
-        conf_text, conf_colour = "Moderate confidence", "#bf6a02"
+        conf_text, conf_colour = "Moderate confidence", "#fbbf24"
     else:
-        conf_text, conf_colour = "Too close to call", "#cf222e"
+        conf_text, conf_colour = "Too close to call", "#f87171"
 
     segments = "".join(
-        f"<div style='width:{p * 100:.1f}%; background:{c}; color:#fff; height:38px; "
-        f"display:flex; align-items:center; justify-content:center; font-size:0.85rem; "
-        f"font-weight:600; white-space:nowrap; overflow:hidden;'>{p:.0%}</div>"
+        f"<div style='width:{p * 100:.1f}%; background:{c}; color:{_text_on(c)}; height:42px; "
+        f"display:flex; align-items:center; justify-content:center; font-size:0.95rem; "
+        f"font-weight:800; white-space:nowrap; overflow:hidden;'>{p:.0%}</div>"
         for _, p, c in outcomes
     )
     legend = "".join(
-        f"<span style='margin-right:16px; font-size:0.82rem; color:#57606a;'>"
+        f"<span style='margin-right:16px; font-size:0.82rem; color:var(--fp-muted);'>"
         f"<span style='display:inline-block; width:10px; height:10px; border-radius:2px; "
         f"background:{c}; margin-right:5px;'></span>{name}</span>"
         for name, _, c in outcomes
@@ -1310,7 +1336,7 @@ def _render_outcome_bar(home_team: str, away_team: str, probs: tuple[float, floa
         f"flex-wrap:wrap; gap:4px; margin-bottom:8px;'>"
         f"<span style='font-size:1.5rem; font-weight:800;'>{label}</span>"
         f"<span style='color:{conf_colour}; font-weight:600;'>{conf:.0%} · {conf_text}</span></div>"
-        f"<div style='display:flex; border-radius:8px; overflow:hidden;'>{segments}</div>"
+        f"<div style='display:flex; gap:3px; border-radius:10px; overflow:hidden;'>{segments}</div>"
         f"<div style='margin-top:8px;'>{legend}</div>",
         unsafe_allow_html=True,
     )
@@ -1477,7 +1503,7 @@ def _absence_summary(team: str, plan: dict) -> str:
 
 def _pitch_svg(team: str, xi: list[dict]) -> str:
     _, colour = _team_style(team)
-    lines = "#8fc79a"
+    lines = "rgba(255,255,255,0.45)"
     dots = ""
     formation = team_formation(team)
     for i, ((x, y), p) in enumerate(zip(formation_spots(formation), xi)):
@@ -1516,18 +1542,29 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
             )
         dots += (
             marker
-            + f"<text x='{x}' y='{y + 30}' text-anchor='middle' font-size='10.5' fill='#0d3b17' "
-            f"font-weight='600'>{label}</text>"
+            + f"<text x='{x}' y='{y + 30}' text-anchor='middle' font-size='10.5' fill='#f8fafc' "
+            f"font-weight='600' paint-order='stroke' stroke='rgba(5,46,22,0.85)' stroke-width='3'>"
+            f"{label}</text>"
         )
+    # Mown-grass stripes
+    stripes = "".join(
+        f"<rect x='{1 + i * 48.6:.1f}' y='1' width='48.6' height='260' fill='#1a6b3a'/>"
+        for i in range(0, 9, 2)
+    )
     return (
-        f"<svg viewBox='0 0 440 262' width='100%' role='img' aria-label='{team} matchday line-up on a pitch'>"
-        f"<rect x='1' y='1' width='438' height='260' rx='8' fill='#d9f0dc' stroke='{lines}'/>"
+        f"<svg viewBox='0 0 440 262' width='100%' role='img' aria-label='{team} matchday line-up on a pitch' "
+        f"style='border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,0.35);'>"
+        f"<defs><clipPath id='pitch-{slugify(team)}'><rect x='1' y='1' width='438' height='260' rx='8'/>"
+        f"</clipPath></defs>"
+        f"<rect x='1' y='1' width='438' height='260' rx='8' fill='#14532d'/>"
+        f"<g clip-path='url(#pitch-{slugify(team)})'>{stripes}</g>"
+        f"<rect x='1' y='1' width='438' height='260' rx='8' fill='none' stroke='{lines}'/>"
         f"<line x1='290' y1='1' x2='290' y2='261' stroke='{lines}'/>"
         f"<circle cx='290' cy='131' r='32' fill='none' stroke='{lines}'/>"
         f"<rect x='1' y='76' width='60' height='110' fill='none' stroke='{lines}'/>"
         f"<rect x='1' y='106' width='22' height='50' fill='none' stroke='{lines}'/>"
-        f"<text x='432' y='18' text-anchor='end' font-size='12' font-weight='700' "
-        f"fill='#0d3b17'>{formation}</text>"
+        f"<text x='432' y='18' text-anchor='end' font-size='12' font-weight='800' "
+        f"fill='#bbf7d0'>{formation}</text>"
         f"{dots}</svg>"
     )
 
@@ -1539,14 +1576,15 @@ def _bench_strip(team: str, plan: dict, out: list[str]) -> str:
     chips = ""
     for p in (p for p in _squad(team) if p["role"] == "Bench"):
         if p["name"] in used:
-            style = f"background:{colour}; color:#fff; border:1px solid {colour};"
+            chip = display_colour(team)
+            style = f"background:{chip}; color:{_text_on(chip)}; border:1px solid {chip};"
             note = " · starting"
         elif p["name"] in out:
-            style = ("background:#f0f1f3; color:#8c959f; border:1px dashed #b3b9c0; "
+            style = ("background:transparent; color:var(--fp-muted); border:1px dashed var(--fp-border); "
                      "text-decoration:line-through;")
             note = ""
         else:
-            style = "background:#fff; color:#1f2328; border:1px solid #d0d7de;"
+            style = "background:var(--fp-panel-2); color:var(--fp-text); border:1px solid var(--fp-border);"
             note = ""
         chips += (
             f"<span style='display:inline-block; {style} border-radius:14px; padding:3px 10px; "
@@ -1631,9 +1669,9 @@ def _render_tactics(home_team: str, away_team: str) -> None:
                 st.markdown(
                     f"<div style='display:flex; gap:8px; align-items:center; flex-wrap:wrap; "
                     f"margin-bottom:6px;'>"
-                    f"<span style='background:#1f2328; color:#fff; border-radius:6px; padding:3px 10px; "
-                    f"font-weight:700;'>{tactics['Formation']}</span>"
-                    f"<span style='color:#57606a; font-size:0.85rem;'>usual · also "
+                    f"<span style='background:var(--fp-accent); color:#052e16; border-radius:6px; "
+                    f"padding:3px 10px; font-weight:800;'>{tactics['Formation']}</span>"
+                    f"<span style='color:var(--fp-muted); font-size:0.85rem;'>usual · also "
                     f"<b>{tactics['Alternative']}</b></span></div>",
                     unsafe_allow_html=True,
                 )
@@ -1653,8 +1691,8 @@ def _render_tactics(home_team: str, away_team: str) -> None:
             tags = style_tags(style)
             if tags:
                 st.markdown(" ".join(
-                    f"<span style='display:inline-block; background:#eef3fb; color:#1f2328; "
-                    f"border:1px solid #d0d7de; border-radius:12px; padding:2px 9px; margin:2px 4px 2px 0; "
+                    f"<span style='display:inline-block; background:rgba(56,189,248,0.12); color:#d6ecff; "
+                    f"border:1px solid rgba(56,189,248,0.35); border-radius:12px; padding:2px 9px; margin:2px 4px 2px 0; "
                     f"font-size:0.8rem;'>{t}</span>" for t in tags), unsafe_allow_html=True)
             table = pd.DataFrame(style["rows"])
             table["Diff"] = table["Diff"] * 100
@@ -1798,6 +1836,112 @@ def _render_squad_table(team: str) -> None:
 # Page layout
 # ---------------------------------------------------------------------------
 
+_STYLES = """
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --fp-bg: #0a1020; --fp-panel: #111a2e; --fp-panel-2: #172238; --fp-border: #24324d;
+  --fp-text: #e7edf7; --fp-muted: #94a3b8; --fp-accent: #22c55e; --fp-accent-2: #38bdf8;
+}
+html, body, .stApp { font-family: 'Inter', sans-serif; }
+h1, h2, h3, h4, .fp-hero-title { font-family: 'Outfit', 'Inter', sans-serif !important; letter-spacing: -0.01em; }
+
+/* Night-sky background with soft floodlight glows */
+.stApp {
+  background:
+    radial-gradient(900px 480px at 8% -8%, rgba(34,197,94,0.13), transparent 60%),
+    radial-gradient(800px 420px at 105% 4%, rgba(56,189,248,0.11), transparent 60%),
+    var(--fp-bg);
+}
+[data-testid="stHeader"] { background: transparent; }
+
+/* Sidebar */
+[data-testid="stSidebar"] > div:first-child {
+  background: linear-gradient(180deg, #0f1a30 0%, #0a1020 100%);
+  border-right: 1px solid var(--fp-border);
+}
+
+/* Bordered containers become raised cards */
+[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stLayoutWrapper"] > div[class*="border"] {
+  background: linear-gradient(180deg, rgba(23,34,56,0.92), rgba(17,26,46,0.92));
+  border: 1px solid var(--fp-border) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+}
+
+/* Metrics */
+[data-testid="stMetricValue"] { font-family: 'Outfit', sans-serif; font-weight: 800; color: #ffffff; }
+[data-testid="stMetricLabel"] p { color: var(--fp-muted); text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.74rem; }
+
+/* Tabs as pills */
+.stTabs [data-baseweb="tab-list"] { gap: 6px; background: var(--fp-panel); padding: 6px; border-radius: 12px; border: 1px solid var(--fp-border); }
+.stTabs [data-baseweb="tab"] { border-radius: 9px; padding: 8px 14px; height: auto; color: var(--fp-muted); }
+.stTabs [aria-selected="true"] { background: rgba(34,197,94,0.16); color: #ffffff; }
+.stTabs [data-baseweb="tab-highlight"], .stTabs [data-baseweb="tab-border"] { display: none; }
+
+/* Primary button */
+.stButton button[kind="primary"] {
+  background: linear-gradient(135deg, #22c55e, #16a34a); color: #052e16; font-weight: 800; border: 0;
+  box-shadow: 0 6px 18px rgba(34,197,94,0.35);
+}
+.stButton button[kind="primary"]:hover { filter: brightness(1.08); color: #052e16; }
+
+/* Expanders */
+[data-testid="stExpander"] details { background: var(--fp-panel); border: 1px solid var(--fp-border); border-radius: 12px; }
+
+/* Hero banner and scoreboard */
+.fp-hero {
+  position: relative; overflow: hidden; border-radius: 18px; padding: 26px 28px; margin: 4px 0 18px;
+  background: linear-gradient(120deg, #0f2a1c 0%, #0f1d38 55%, #13284a 100%);
+  border: 1px solid var(--fp-border); box-shadow: 0 14px 40px rgba(0,0,0,0.35);
+}
+.fp-hero::after {
+  content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,0.08); box-shadow: 0 0 0 40px rgba(255,255,255,0.025);
+}
+.fp-hero-kicker { color: var(--fp-accent); font-weight: 700; letter-spacing: 0.14em; font-size: 0.74rem; text-transform: uppercase; }
+.fp-hero-title { font-size: 2.1rem; font-weight: 800; color: #ffffff; margin: 4px 0 6px; line-height: 1.15; }
+.fp-hero-sub { color: #b6c3d6; font-size: 0.95rem; max-width: 640px; }
+.fp-pill { display: inline-block; margin: 12px 8px 0 0; padding: 4px 11px; border-radius: 999px; font-size: 0.78rem;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #dbe4f0; }
+.fp-pill b { color: #ffffff; }
+.fp-scoreboard { border: 1px solid var(--fp-border); border-radius: 16px; margin-bottom: 16px;
+  box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.fp-vs { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-family: 'Outfit', sans-serif; font-weight: 800; letter-spacing: 1px; color: #ffffff;
+  background: radial-gradient(circle at 30% 30%, #22c55e, #15803d); box-shadow: 0 0 0 4px rgba(34,197,94,0.18); flex: none; }
+@media (max-width: 640px) { .fp-hero-title { font-size: 1.6rem; } .fp-hero { padding: 20px; } }
+</style>
+"""
+
+
+def _inject_styles() -> None:
+    # Blank lines would end the HTML block in Markdown and print the CSS as text
+    st.markdown(re.sub(r"\n\s*\n", "\n", _STYLES.strip()), unsafe_allow_html=True)
+
+
+def _render_hero(df: pd.DataFrame) -> None:
+    metrics = load_metrics()
+    acc = metrics.get("backtest_accuracy")
+    pills = [
+        f"<span class='fp-pill'>📅 <b>{_season_label(int(df['Season'].max()))}</b> season</span>",
+        f"<span class='fp-pill'>⚽ <b>{len(df):,}</b> real matches since {_season_label(int(df['Season'].min()))}</span>",
+        f"<span class='fp-pill'>🕒 Results to <b>{df['Date'].max():%d %b %Y}</b></span>",
+    ]
+    if acc:
+        pills.append(f"<span class='fp-pill'>🎯 <b>{acc:.0%}</b> accuracy over 5 seasons</span>")
+    st.markdown(
+        "<div class='fp-hero'>"
+        "<div class='fp-hero-kicker'>Match predictor</div>"
+        "<div class='fp-hero-title'>Premier League Match Predictor</div>"
+        "<div class='fp-hero-sub'>Win, draw or loss probabilities from a model trained on two decades "
+        "of results, with form, head-to-head, squads and each manager's tactics in one place.</div>"
+        + "".join(pills) + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
 def _swap_teams() -> None:
     st.session_state["home"], st.session_state["away"] = (
         st.session_state["away"], st.session_state["home"]
@@ -1810,6 +1954,7 @@ def main() -> None:
         page_icon="⚽",
         layout="wide",
     )
+    _inject_styles()
 
     df = load_match_data()
     current_season = df["Season"].max()
@@ -1842,7 +1987,7 @@ def main() -> None:
         )
 
     # ------------------------------------------------------------ Main area
-    st.title("Premier League Match Predictor")
+    _render_hero(df)
 
     if st.session_state.get("predicted_pair") != (home_team, away_team) or same_team:
         if "predicted_pair" in st.session_state and not same_team:

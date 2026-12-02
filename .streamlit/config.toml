@@ -2,10 +2,12 @@
 headless = true
 port = 8501
 
+# "Stadium at night": deep navy with an emerald-green accent.
+# The app adds more styling (cards, tabs, banner) in app/streamlit_app.py → _inject_styles().
 [theme]
-base = "light"
-primaryColor = "#3b82d4"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f7f8fa"
-textColor = "#1f2328"
+base = "dark"
+primaryColor = "#22c55e"
+backgroundColor = "#0a1020"
+secondaryBackgroundColor = "#131d33"
+textColor = "#e7edf7"
 font = "sans serif"

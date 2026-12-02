@@ -90,7 +90,17 @@ def build_importance_df(
 def plot_importance(df: pd.DataFrame, save_path: pathlib.Path) -> None:
     """Create a side-by-side horizontal bar chart and save to *save_path*."""
     n = len(df)
-    fig, axes = plt.subplots(1, 2, figsize=(14, max(5, n * 0.52)))
+    # Dark colours to match the web app's theme
+    panel, text, muted, grid = "#111a2e", "#e7edf7", "#94a3b8", "#24324d"
+    plt.rcParams.update({
+        "text.color": text, "axes.labelcolor": muted, "xtick.color": muted, "ytick.color": text,
+        "axes.edgecolor": grid, "axes.titlecolor": text,
+    })
+    fig, axes = plt.subplots(1, 2, figsize=(14, max(5, n * 0.52)), facecolor=panel)
+    for ax in axes:
+        ax.set_facecolor(panel)
+        ax.grid(axis="x", color=grid, linewidth=0.6)
+        ax.set_axisbelow(True)
     fig.suptitle(
         "Random Forest — Feature Importance Comparison\n"
         "Premier League Outcome Prediction (H / D / A)",
@@ -101,7 +111,7 @@ def plot_importance(df: pd.DataFrame, save_path: pathlib.Path) -> None:
     gini_df = df.sort_values("gini", ascending=True)
     axes[0].barh(
         gini_df["feature"], gini_df["gini"],
-        color="#3b82d4", edgecolor="white", linewidth=0.5,
+        color="#22c55e", edgecolor=panel, linewidth=0.5,
     )
     axes[0].set_title("Gini Importance\n(Mean Decrease in Impurity)", fontsize=11)
     axes[0].set_xlabel("Importance score")
@@ -113,8 +123,8 @@ def plot_importance(df: pd.DataFrame, save_path: pathlib.Path) -> None:
     axes[1].barh(
         perm_df["feature"], perm_df["perm_mean"],
         xerr=perm_df["perm_std"].values,
-        color="#7c5cd8", edgecolor="white", linewidth=0.5,
-        error_kw={"elinewidth": 1, "ecolor": "gray", "capsize": 2},
+        color="#38bdf8", edgecolor=panel, linewidth=0.5,
+        error_kw={"elinewidth": 1, "ecolor": muted, "capsize": 2},
     )
     axes[1].set_title("Permutation Importance\n(Mean Accuracy Drop on Validation)", fontsize=11)
     axes[1].set_xlabel("Mean accuracy decrease")
@@ -122,7 +132,7 @@ def plot_importance(df: pd.DataFrame, save_path: pathlib.Path) -> None:
     axes[1].spines[["top", "right"]].set_visible(False)
 
     plt.tight_layout()
-    plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.savefig(save_path, dpi=150, bbox_inches="tight", facecolor=panel)
     plt.close(fig)
 
 
