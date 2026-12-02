@@ -43,6 +43,7 @@ import streamlit as st
 # ---------------------------------------------------------------------------
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA_FILE = ROOT / "data" / "premier_league.csv"
+TACTICS_FILE = ROOT / "data" / "manager_tactics.csv"
 MODELS_DIR = ROOT / "models"
 SRC_DIR = ROOT / "src"
 
@@ -455,7 +456,7 @@ def data_version() -> str:
     Passed into every cached function, so Streamlit's caches refresh after new
     results are downloaded or the model is retrained, without a restart.
     """
-    files = [DATA_FILE, ROOT / "data" / "managers.csv", MODELS_DIR / "random_forest.joblib",
+    files = [DATA_FILE, ROOT / "data" / "managers.csv", TACTICS_FILE, MODELS_DIR / "random_forest.joblib",
              MODELS_DIR / "preprocessor.joblib", MODELS_DIR / "metrics.json"]
     return "|".join(f"{f.name}:{f.stat().st_mtime_ns}" for f in files if f.exists())
 
@@ -949,6 +950,8 @@ def _render_coaches_tab(
 
     _render_manager_cards(home_team, away_team)
     st.divider()
+    _render_tactics(home_team, away_team)
+    st.divider()
     _render_lineup_changes(home_team, away_team)
     st.divider()
 
@@ -1384,6 +1387,116 @@ def manager_record(team: str) -> dict | None:
     return get_manager_stats().record(team, df["Date"].max() + pd.Timedelta(days=1))
 
 
+# ---------------------------------------------------------------------------
+# Manager tactics: usual formation and style (curated) + measured style
+# ---------------------------------------------------------------------------
+
+DEFAULT_FORMATION = "4-3-3"
+STYLE_MIN_GAMES = 5            # fewer games than this is too small a sample to describe a style
+
+
+def manager_tactics(team: str) -> dict | None:
+    """Usual formation, alternative and style notes from data/manager_tactics.csv."""
+    mgr = manager_record(team)
+    if mgr is None:
+        return None
+    table = _load_tactics(data_version())
+    return table.get(mgr["name"])
+
+
+@st.cache_data(show_spinner=False)
+def _load_tactics(version: str) -> dict[str, dict]:
+    if not TACTICS_FILE.exists():
+        return {}
+    rows = pd.read_csv(TACTICS_FILE, keep_default_na=False)
+    return {r["Manager"]: r for r in rows.to_dict("records")}
+
+
+def team_formation(team: str) -> str:
+    tactics = manager_tactics(team)
+    return tactics["Formation"] if tactics else DEFAULT_FORMATION
+
+
+# Measured style: (label, home column, away column, which side the stat belongs to)
+_STYLE_STATS = [
+    ("Shots",               "HS",  "AS",  "for"),
+    ("Shots on target",     "HST", "AST", "for"),
+    ("Shots conceded",      "AS",  "HS",  "for"),
+    ("On target conceded",  "AST", "HST", "for"),
+    ("Corners won",         "HC",  "AC",  "for"),
+    ("Fouls committed",     "HF",  "AF",  "for"),
+    ("Yellow cards",        "HY",  "AY",  "for"),
+    ("Goals scored",        "FTHG", "FTAG", "for"),
+    ("Goals conceded",      "FTAG", "FTHG", "for"),
+]
+
+
+def manager_style(team: str) -> dict | None:
+    """Per-game match stats under the current manager vs the league average."""
+    return _manager_style(team, data_version())
+
+
+@st.cache_data(show_spinner=False)
+def _manager_style(team: str, version: str) -> dict | None:
+    mgr = manager_record(team)
+    df = load_match_data()
+    if mgr is None or "HS" not in df.columns:
+        return None
+    games = df[((df["HomeTeam"] == team) | (df["AwayTeam"] == team)) & (df["Date"] >= mgr["from"])]
+    if len(games) < STYLE_MIN_GAMES:
+        return {"games": len(games), "rows": []}
+
+    # League average per team per game, over the last three seasons
+    recent = df[df["Season"] >= df["Season"].max() - 2]
+    is_home = games["HomeTeam"] == team
+    rows = []
+    for label, home_col, away_col, _ in _STYLE_STATS:
+        team_avg = float(np.where(is_home, games[home_col], games[away_col]).mean())
+        league_avg = float((recent[home_col].mean() + recent[away_col].mean()) / 2)
+        rows.append({"Stat": label, "Team": team_avg, "League": league_avg,
+                     "Diff": team_avg / league_avg - 1 if league_avg else 0.0})
+    return {"games": len(games), "rows": rows}
+
+
+def style_tags(style: dict) -> list[str]:
+    """Short plain-language labels from the measured style."""
+    diff = {r["Stat"]: r["Diff"] for r in style["rows"]}
+    tags = []
+    if diff["Shots"] >= 0.15:
+        tags.append("🔫 High shot volume")
+    elif diff["Shots"] <= -0.15:
+        tags.append("Few shots")
+    if diff["Shots conceded"] <= -0.15:
+        tags.append("🧱 Restricts chances")
+    elif diff["Shots conceded"] >= 0.15:
+        tags.append("Concedes lots of shots")
+    shot_acc = (1 + diff["Shots on target"]) / (1 + diff["Shots"]) - 1
+    if shot_acc >= 0.10:
+        tags.append("🎯 Good shot quality")
+    if diff["Corners won"] >= 0.15:
+        tags.append("📐 Territorial, wide attacks")
+    if diff["Fouls committed"] >= 0.12:
+        tags.append("💪 Physical, fouls a lot")
+    elif diff["Fouls committed"] <= -0.12:
+        tags.append("🧘 Disciplined, few fouls")
+    if diff["Yellow cards"] >= 0.20:
+        tags.append("🟨 Card-prone")
+    return tags
+
+
+def formation_spots(formation: str) -> list[tuple[int, int]]:
+    """Pitch coordinates for the GK plus each line of a formation like '3-4-2-1'."""
+    lines = [int(n) for n in formation.split("-")]
+    spots = [(40, 130)]
+    xs = np.linspace(120, 370, len(lines)) if len(lines) > 1 else [245]
+    for x, count in zip(xs, lines):
+        ys = np.linspace(40, 220, count) if count > 1 else [130]
+        if count == 2:
+            ys = [85, 175]
+        spots += [(int(x), int(y)) for y in ys]
+    return spots
+
+
 def _render_match_header(home_team: str, away_team: str, features: dict) -> None:
     def _side(team: str, venue: str, last5: list[str]) -> str:
         mgr = manager_record(team)
@@ -1522,13 +1635,9 @@ def _render_overview(home_team: str, away_team: str) -> tuple[tuple[float, float
 # Tab 4 — Squad & Player Availability
 # ---------------------------------------------------------------------------
 
-# Pitch positions for a 4-3-3, in squad order (GK, 4 DEF, 3 MID, 3 FWD)
-_PITCH_SPOTS = [
-    (40, 130),
-    (120, 40), (120, 100), (120, 160), (120, 220),
-    (230, 65), (230, 130), (230, 195),
-    (340, 50), (365, 130), (340, 210),
-]
+# Pitch positions come from the manager's usual formation (formation_spots).
+# Players fill the lines in squad order (GK, defenders, midfielders, forwards),
+# so in a back three the fourth defender plays as a wing-back.
 
 
 def _squad(team: str) -> list[dict]:
@@ -1597,7 +1706,8 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
     _, colour = _team_style(team)
     lines = "#8fc79a"
     dots = ""
-    for i, ((x, y), p) in enumerate(zip(_PITCH_SPOTS, xi)):
+    formation = team_formation(team)
+    for i, ((x, y), p) in enumerate(zip(formation_spots(formation), xi)):
         surname = p["name"].split()[-1]
         photo = _image_data_uri("players", p["name"])
         if p.get("missing"):        # nobody to cover: grey, dashed
@@ -1643,6 +1753,8 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
         f"<circle cx='290' cy='131' r='32' fill='none' stroke='{lines}'/>"
         f"<rect x='1' y='76' width='60' height='110' fill='none' stroke='{lines}'/>"
         f"<rect x='1' y='106' width='22' height='50' fill='none' stroke='{lines}'/>"
+        f"<text x='432' y='18' text-anchor='end' font-size='12' font-weight='700' "
+        f"fill='#0d3b17'>{formation}</text>"
         f"{dots}</svg>"
     )
 
@@ -1719,6 +1831,74 @@ def _render_manager_cards(home_team: str, away_team: str) -> None:
     )
 
 
+def _formation_only_svg(team: str) -> str:
+    """Pitch showing just the formation's positions (for clubs without squad data)."""
+    formation = team_formation(team)
+    lines = [int(n) for n in formation.split("-")]
+    roles = ["GK"]
+    for i, count in enumerate(lines):
+        role = "DEF" if i == 0 else "FWD" if i == len(lines) - 1 else "MID"
+        roles += [role] * count
+    return _pitch_svg(team, [{"no": "", "name": r} for r in roles])
+
+
+def _render_tactics(home_team: str, away_team: str) -> None:
+    """Coach view: usual formation and style, plus style measured from match stats."""
+    st.markdown("#### 🧠 Tactics")
+    for col, team, icon in zip(st.columns(2), (home_team, away_team), ("🏠", "✈️")):
+        mgr, tactics, style = manager_record(team), manager_tactics(team), manager_style(team)
+        with col, st.container(border=True):
+            st.markdown(_team_title(team, icon), unsafe_allow_html=True)
+            if mgr is None:
+                st.caption("No manager data for this club.")
+                continue
+
+            if tactics:
+                st.markdown(
+                    f"<div style='display:flex; gap:8px; align-items:center; flex-wrap:wrap; "
+                    f"margin-bottom:6px;'>"
+                    f"<span style='background:#1f2328; color:#fff; border-radius:6px; padding:3px 10px; "
+                    f"font-weight:700;'>{tactics['Formation']}</span>"
+                    f"<span style='color:#57606a; font-size:0.85rem;'>usual · also "
+                    f"<b>{tactics['Alternative']}</b></span></div>",
+                    unsafe_allow_html=True,
+                )
+                st.markdown(f"**{mgr['name']}'s style:** {tactics['Style']}.")
+                st.caption(f"Confidence: {tactics['Confidence']} (curated from public coverage of "
+                           "their career, not from match data)")
+            else:
+                st.caption(f"No tactical profile for {mgr['name']} yet. "
+                           "Add one to data/manager_tactics.csv.")
+
+            st.markdown("**Measured style** (per game, vs league average)")
+            if not style or not style["rows"]:
+                n = style["games"] if style else 0
+                st.caption(f"Only {n} league game(s) under {mgr['name']} so far; "
+                           f"needs at least {STYLE_MIN_GAMES} to measure a style.")
+                continue
+            tags = style_tags(style)
+            if tags:
+                st.markdown(" ".join(
+                    f"<span style='display:inline-block; background:#eef3fb; color:#1f2328; "
+                    f"border:1px solid #d0d7de; border-radius:12px; padding:2px 9px; margin:2px 4px 2px 0; "
+                    f"font-size:0.8rem;'>{t}</span>" for t in tags), unsafe_allow_html=True)
+            table = pd.DataFrame(style["rows"])
+            table["Diff"] = table["Diff"] * 100
+            st.dataframe(
+                table,
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Stat": st.column_config.TextColumn("Per game", width=135),
+                    "Team": st.column_config.NumberColumn(_team_style(team)[0], format="%.1f", width=50),
+                    "League": st.column_config.NumberColumn("Avg", format="%.1f", width=45,
+                                                            help="League average per team, last 3 seasons"),
+                    "Diff": st.column_config.NumberColumn("vs avg", format="%+.0f%%", width=60),
+                },
+            )
+            st.caption(f"From {style['games']} league games under {mgr['name']} at {team}.")
+
+
 def _render_lineup_changes(home_team: str, away_team: str) -> None:
     """Coach view: who comes in for whom, and how much cover is left."""
     st.markdown("#### 🔁 Line-up changes")
@@ -1757,6 +1937,7 @@ def _render_squad_tab(home_team: str, away_team: str) -> None:
             if not _squad(team):
                 st.info(f"No squad data for {team} yet. The prediction still works; "
                         "it just can't be adjusted for missing players.")
+                st.markdown(_formation_only_svg(team), unsafe_allow_html=True)
                 continue
             _unavailable_players(team)  # make sure the default list exists
             out = st.multiselect(

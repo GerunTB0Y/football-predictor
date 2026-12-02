@@ -229,3 +229,16 @@ the club, and their total Premier League experience. Tested over 7 seasons
 without, within noise), because the Elo rating already reflects how a team is
 doing under its current manager. So the model does not use them; the app shows
 them on the Coaches tab for context.
+
+### Manager tactics (shown in the app, not used by the model)
+
+- **Usual formation and style**: `data/manager_tactics.csv` lists each current
+  manager's usual formation, an alternative, a short style description and a
+  confidence level. It is written by hand from public coverage of their
+  careers (there is no free match-by-match formation data), so edit it when a
+  manager changes or a description is wrong. The Squad tab draws each team's
+  line-up in its manager's usual formation.
+- **Measured style**: shots, shots on target, shots conceded, corners, fouls,
+  cards and goals per game under the current manager, compared with the league
+  average over the last three seasons (from the match statistics in
+  `data/premier_league.csv`). Shown once a manager has at least 5 league games.

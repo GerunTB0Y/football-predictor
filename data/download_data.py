@@ -41,6 +41,11 @@ MANAGERS_URL = (
 )
 USER_AGENT = "football-predictor-data-script/1.0"
 
+# Match statistics kept for the managers' playing-style profiles
+# (H = home team, A = away team): shots, shots on target, fouls, corners,
+# yellow and red cards. Not used by the prediction model.
+MATCH_STATS = ("HS", "AS", "HST", "AST", "HF", "AF", "HC", "AC", "HY", "AY", "HR", "AR")
+
 # football-data.co.uk short names -> names used across this project
 TEAM_NAMES = {
     "Man City": "Manchester City",
@@ -107,7 +112,8 @@ def download_results() -> pd.DataFrame:
             print(f"  {start}/{(start + 1) % 100:02d}: skipped ({exc})")
             continue
         df = pd.read_csv(io.BytesIO(raw), encoding="latin-1",
-                         usecols=lambda c: c in ("Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"))
+                         usecols=lambda c: c in ("Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR",
+                                                 *MATCH_STATS))
         df = df.dropna(subset=["HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"])
         df["Date"] = pd.to_datetime(df["Date"], dayfirst=True)
         df["Season"] = start
@@ -119,7 +125,8 @@ def download_results() -> pd.DataFrame:
         out[col] = out[col].replace(TEAM_NAMES)
     out["FTHG"] = out["FTHG"].astype(int)
     out["FTAG"] = out["FTAG"].astype(int)
-    out = out[["Season", "Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR"]]
+    stats = [c for c in MATCH_STATS if c in out.columns]
+    out = out[["Season", "Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR", *stats]]
     return out.sort_values(["Date", "HomeTeam"]).reset_index(drop=True)
 
 
