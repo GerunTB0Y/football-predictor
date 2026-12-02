@@ -47,7 +47,11 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 MODELS_DIR = ROOT / "models"
 
 sys.path.insert(0, str(ROOT / "src"))
-from feature_engineering import fit_and_transform, get_feature_names  # noqa: E402
+from feature_engineering import (  # noqa: E402
+    build_pipeline, fit_and_transform, get_feature_names, get_feature_target,
+)
+
+BACKTEST_SEASONS = 5   # how many recent seasons to replay for the average accuracy
 
 
 # ---------------------------------------------------------------------------
@@ -185,11 +189,35 @@ def main() -> None:
     print(f"\n  Hold-out accuracy (final model) : {ho_acc:.4f}  ({ho_acc:.1%})")
     print(f"  Baseline: always pick home win   : {home_pick_acc:.4f}  ({home_pick_acc:.1%})")
 
+    # One season is a noisy test (some seasons have far more draws than others),
+    # so also replay the last few seasons: train on everything before each one,
+    # then test on it.
+    all_df = pd.concat([train_df, validation_df, holdout_df], ignore_index=True)
+    backtest_seasons = sorted(all_df["Season"].unique())[-BACKTEST_SEASONS:]
+    bt_acc, bt_base = [], []
+    for season in backtest_seasons:
+        past, test = all_df[all_df["Season"] < season], all_df[all_df["Season"] == season]
+        X_past, y_past = get_feature_target(past)
+        X_test, y_test = get_feature_target(test)
+        prep = build_pipeline()
+        bt_model = RandomForestClassifier(**best_params, random_state=42, n_jobs=-1)
+        bt_model.fit(prep.fit_transform(X_past), y_past)
+        bt_acc.append(accuracy_score(y_test, bt_model.predict(prep.transform(X_test))))
+        bt_base.append(float((y_test == "H").mean()))
+    print(f"\n  Backtest over {len(backtest_seasons)} seasons ({backtest_seasons[0]}–{backtest_seasons[-1]}):")
+    for season, acc, base in zip(backtest_seasons, bt_acc, bt_base):
+        print(f"    {season}: model {acc:.1%}   always-home {base:.1%}")
+    print(f"    Average: model {np.mean(bt_acc):.1%}   always-home {np.mean(bt_base):.1%}")
+
     # Saved so the web app can show how reliable the model is
     metrics = {
         "holdout_accuracy": round(float(ho_acc), 4),
         "home_pick_baseline": round(home_pick_acc, 4),
         "holdout_matches": int(len(y_holdout)),
+        "holdout_season": int(holdout_df["Season"].iloc[0]),
+        "backtest_accuracy": round(float(np.mean(bt_acc)), 4),
+        "backtest_home_pick": round(float(np.mean(bt_base)), 4),
+        "backtest_seasons": [int(s) for s in backtest_seasons],
     }
     (MODELS_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
 

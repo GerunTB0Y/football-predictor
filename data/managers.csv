@@ -1,0 +1,522 @@
+Manager,Club,From,Until,Caretaker
+George Graham,Arsenal,1986-05-14,1995-02-21,False
+Stewart Houston,Arsenal,1995-02-22,1995-06-08,True
+Bruce Rioch,Arsenal,1995-06-08,1996-08-12,False
+Stewart Houston,Arsenal,1996-08-12,1996-09-13,True
+Pat Rice,Arsenal,1996-09-13,1996-09-30,True
+Arsène Wenger,Arsenal,1996-10-01,2018-05-13,False
+Unai Emery,Arsenal,2018-05-23,2019-11-29,False
+Freddie Ljungberg,Arsenal,2019-11-29,2019-12-21,True
+Mikel Arteta,Arsenal,2019-12-22,,False
+Ron Atkinson,Aston Villa,1991-06-07,1994-11-10,False
+Jim Barron,Aston Villa,1994-11-11,1994-11-24,True
+Brian Little,Aston Villa,1994-11-25,1998-02-24,False
+John Gregory,Aston Villa,1998-02-25,2002-01-24,False
+John Deehan,Aston Villa,2002-01-24,2002-02-05,True
+Stuart Gray,Aston Villa,2002-01-24,2002-02-05,True
+Graham Taylor,Aston Villa,2002-02-05,2003-05-14,False
+David O'Leary,Aston Villa,2003-05-20,2006-07-19,False
+Martin O'Neill,Aston Villa,2006-08-05,2010-08-09,False
+Kevin MacDonald,Aston Villa,2010-08-09,2010-09-08,True
+Gérard Houllier,Aston Villa,2010-09-08,2011-06-01,False
+Gary McAllister,Aston Villa,2011-04-23,2011-05-22,True
+Alex McLeish,Aston Villa,2011-06-17,2012-05-14,False
+Paul Lambert,Aston Villa,2012-06-02,2015-02-11,False
+Scott Marshall,Aston Villa,2015-02-11,2015-02-14,True
+Tim Sherwood,Aston Villa,2015-02-14,2015-10-25,False
+Kevin MacDonald,Aston Villa,2015-10-25,2015-11-02,True
+Rémi Garde,Aston Villa,2015-11-02,2016-03-29,False
+Eric Black,Aston Villa,2016-03-30,2016-06-02,True
+Dean Smith,Aston Villa,2018-10-10,2021-11-07,False
+Steven Gerrard,Aston Villa,2021-11-11,2022-10-20,False
+Aaron Danks,Aston Villa,2022-10-21,2022-10-31,True
+Unai Emery,Aston Villa,2022-10-24,,False
+Danny Wilson,Barnsley,1994-06-02,1998-07-07,False
+Steve Bruce,Birmingham,2001-12-12,2007-11-23,False
+Eric Black,Birmingham,2007-11-23,2007-11-27,True
+Alex McLeish,Birmingham,2007-11-28,2011-06-12,False
+Kenny Dalglish,Blackburn,1991-10-12,1995-06-21,False
+Ray Harford,Blackburn,1995-06-25,1996-10-25,False
+Tony Parkes,Blackburn,1996-10-25,1997-06-01,False
+Roy Hodgson,Blackburn,1997-06-01,1998-11-21,False
+Brian Kidd,Blackburn,1998-12-04,1999-11-03,False
+Graeme Souness,Blackburn,2000-03-14,2004-09-06,False
+Mark Hughes,Blackburn,2004-09-15,2008-06-03,False
+Paul Ince,Blackburn,2008-06-22,2008-12-16,False
+Sam Allardyce,Blackburn,2008-12-17,2010-12-13,False
+Steve Kean,Blackburn,2010-12-13,2012-09-28,False
+Ian Holloway,Blackpool,2009-05-21,2012-11-03,False
+Roy McFarland,Bolton,1995-06-20,1996-01-02,False
+Colin Todd,Bolton,1996-01-02,1999-09-22,False
+Sam Allardyce,Bolton,1999-10-19,2007-04-29,False
+Sammy Lee,Bolton,2007-04-30,2007-10-07,False
+Archie Knox,Bolton,2007-10-17,2007-10-25,True
+Gary Megson,Bolton,2007-10-25,2009-12-30,False
+Owen Coyle,Bolton,2010-01-08,2012-10-09,False
+Eddie Howe,Bournemouth,2012-10-12,2020-08-01,False
+Scott Parker,Bournemouth,2021-06-28,2022-08-30,False
+Gary O'Neil,Bournemouth,2022-08-30,2023-06-19,False
+Andoni Iraola,Bournemouth,2023-06-19,2026-05-24,False
+Marco Rose,Bournemouth,2026-06-01,,False
+Paul Jewell,Bradford City,1998-01-06,2000-06-18,False
+Chris Hutchings,Bradford City,2000-06-18,2000-11-06,False
+Stuart McCall,Bradford City,2000-11-06,2000-11-20,True
+Jim Jefferies,Bradford City,2000-11-20,2001-12-24,False
+Thomas Frank,Brentford,2018-10-16,2025-06-12,False
+Keith Andrews,Brentford,2025-06-27,,False
+Chris Hughton,Brighton,2014-12-31,2019-05-13,False
+Graham Potter,Brighton,2019-05-20,2022-09-08,False
+Roberto De Zerbi,Brighton,2022-09-18,2024-05-19,False
+Fabian Hürzeler,Brighton,2024-07-02,,False
+Owen Coyle,Burnley,2007-11-27,2010-01-05,False
+Brian Laws,Burnley,2010-01-13,2010-12-29,False
+Sean Dyche,Burnley,2012-10-30,2022-04-15,False
+Mike Jackson,Burnley,2022-04-15,2022-05-22,True
+Vincent Kompany,Burnley,2022-06-14,2024-05-29,False
+Scott Parker,Burnley,2024-07-05,2026-04-30,False
+Mike Jackson,Burnley,2026-04-30,2026-05-24,True
+Malky Mackay,Cardiff,2011-06-17,2013-12-27,False
+David Kerslake,Cardiff,2013-12-27,2014-01-02,True
+Ole Gunnar Solskjær,Cardiff,2014-01-02,2014-09-18,False
+Neil Warnock,Cardiff,2016-10-05,2019-11-11,False
+Alan Curbishley,Charlton,1991-07-24,2006-05-08,False
+Iain Dowie,Charlton,2006-05-30,2006-11-13,False
+Les Reed,Charlton,2006-11-14,2006-12-24,False
+Alan Pardew,Charlton,2006-12-24,2008-11-22,False
+Ian Porterfield,Chelsea,1991-06-11,1993-02-15,False
+David Webb,Chelsea,1993-02-15,1993-05-11,True
+Glenn Hoddle,Chelsea,1993-06-04,1996-05-10,False
+Ruud Gullit,Chelsea,1996-05-10,1998-02-12,False
+Gianluca Vialli,Chelsea,1998-02-12,2000-09-12,False
+Graham Rix,Chelsea,2000-09-13,2000-09-17,True
+Ray Wilkins,Chelsea,2000-09-13,2000-09-17,True
+Claudio Ranieri,Chelsea,2000-09-18,2004-05-31,False
+José Mourinho,Chelsea,2004-06-02,2007-09-20,False
+Avram Grant,Chelsea,2007-09-20,2008-05-24,False
+Luiz Felipe Scolari,Chelsea,2008-07-01,2009-02-09,False
+Ray Wilkins,Chelsea,2009-02-09,2009-02-16,True
+Guus Hiddink,Chelsea,2009-02-16,2009-05-31,True
+Carlo Ancelotti,Chelsea,2009-07-01,2011-05-22,False
+André Villas-Boas,Chelsea,2011-06-22,2012-03-04,False
+Roberto Di Matteo,Chelsea,2012-03-04,2012-11-21,False
+Rafael Benítez,Chelsea,2012-11-21,2013-05-27,True
+José Mourinho,Chelsea,2013-06-03,2015-12-17,False
+Steve Holland,Chelsea,2015-12-17,2015-12-19,True
+Guus Hiddink,Chelsea,2015-12-19,2016-05-15,True
+Antonio Conte,Chelsea,2016-07-03,2018-07-13,False
+Maurizio Sarri,Chelsea,2018-07-14,2019-06-16,False
+Frank Lampard,Chelsea,2019-07-04,2021-01-25,False
+Thomas Tuchel,Chelsea,2021-01-26,2022-09-07,False
+Graham Potter,Chelsea,2022-09-08,2023-04-02,False
+Bruno Saltor,Chelsea,2023-04-02,2023-04-06,True
+Frank Lampard,Chelsea,2023-04-06,2023-05-28,True
+Mauricio Pochettino,Chelsea,2023-07-01,2024-05-21,False
+Enzo Maresca,Chelsea,2024-07-01,2026-01-01,False
+Calum McFarlane,Chelsea,2026-01-01,2026-01-08,True
+Liam Rosenior,Chelsea,2026-01-08,2026-04-22,False
+Calum McFarlane,Chelsea,2026-04-22,2026-06-01,True
+Xabi Alonso,Chelsea,2026-07-01,,False
+Bobby Gould,Coventry,1992-06-24,1993-10-23,False
+Phil Neal,Coventry,1993-10-23,1995-02-14,False
+Ron Atkinson,Coventry,1995-02-15,1996-11-05,False
+Gordon Strachan,Coventry,1996-11-05,2001-09-10,False
+Frank Lampard,Coventry,2024-11-28,,False
+Steve Coppell,Crystal Palace,1984-06-03,1993-05-17,False
+Alan Smith,Crystal Palace,1993-06-03,1995-05-15,False
+Steve Coppell,Crystal Palace,1997-02-27,1998-03-13,False
+Attilio Lombardo,Crystal Palace,1998-03-13,1998-04-29,True
+Tomas Brolin,Crystal Palace,1998-03-13,1998-04-29,True
+Ron Noades,Crystal Palace,1998-04-29,1998-05-10,True
+Ray Lewington,Crystal Palace,1998-04-29,1998-05-10,True
+Iain Dowie,Crystal Palace,2003-12-22,2006-05-22,False
+Ian Holloway,Crystal Palace,2012-11-03,2013-10-23,False
+Keith Millen,Crystal Palace,2013-10-23,2013-11-23,True
+Tony Pulis,Crystal Palace,2013-11-23,2014-08-14,False
+Keith Millen,Crystal Palace,2014-08-14,2014-08-27,True
+Neil Warnock,Crystal Palace,2014-08-27,2014-12-27,False
+Keith Millen,Crystal Palace,2014-12-27,2015-01-02,True
+Alan Pardew,Crystal Palace,2015-01-02,2016-12-22,False
+Sam Allardyce,Crystal Palace,2016-12-23,2017-05-23,False
+Frank de Boer,Crystal Palace,2017-06-26,2017-09-11,False
+Roy Hodgson,Crystal Palace,2017-09-12,2021-05-24,False
+Patrick Vieira,Crystal Palace,2021-07-04,2023-03-17,False
+Paddy McCarthy,Crystal Palace,2023-03-17,2023-03-21,True
+Roy Hodgson,Crystal Palace,2023-03-21,2024-02-19,False
+Paddy McCarthy,Crystal Palace,2024-02-19,2024-02-19,True
+Oliver Glasner,Crystal Palace,2024-02-19,2026-05-27,False
+Pierre Sage,Crystal Palace,2026-06-15,2026-11-12,False
+Thomas Frank,Crystal Palace,2026-11-16,,False
+Jim Smith,Derby,1995-06-15,2001-10-07,False
+Colin Todd,Derby,2001-10-08,2002-01-14,False
+Billy McEwan,Derby,2002-01-14,2002-01-30,True
+John Gregory,Derby,2002-01-30,2003-03-21,False
+Billy Davies,Derby,2006-06-02,2007-11-26,False
+Paul Jewell,Derby,2007-11-28,2008-12-29,False
+Howard Kendall,Everton,1990-11-05,1993-12-04,False
+Jimmy Gabriel,Everton,1993-12-04,1994-01-07,True
+Mike Walker,Everton,1994-01-07,1994-11-08,False
+Joe Royle,Everton,1994-11-10,1997-03-27,False
+Dave Watson,Everton,1997-04-01,1997-05-31,True
+Howard Kendall,Everton,1997-06-27,1998-06-25,False
+Walter Smith,Everton,1998-07-01,2002-03-13,False
+David Moyes,Everton,2002-03-15,2013-06-01,False
+Roberto Martínez,Everton,2013-06-05,2016-05-12,False
+David Unsworth,Everton,2016-05-12,2016-06-14,True
+Ronald Koeman,Everton,2016-06-14,2017-10-23,False
+David Unsworth,Everton,2017-10-23,2017-11-30,True
+Sam Allardyce,Everton,2017-11-30,2018-05-16,False
+Marco Silva,Everton,2018-05-31,2019-12-05,False
+Duncan Ferguson,Everton,2019-12-05,2019-12-21,True
+Carlo Ancelotti,Everton,2019-12-22,2021-06-01,False
+Rafael Benítez,Everton,2021-06-30,2022-01-16,False
+Duncan Ferguson,Everton,2022-01-18,2022-01-31,True
+Frank Lampard,Everton,2022-01-31,2023-01-23,False
+Sean Dyche,Everton,2023-01-30,2025-01-09,False
+Leighton Baines,Everton,2025-01-09,2025-01-11,True
+David Moyes,Everton,2025-01-11,,False
+Jean Tigana,Fulham,2000-07-01,2003-04-17,False
+Chris Coleman,Fulham,2003-04-17,2007-04-11,False
+Lawrie Sanchez,Fulham,2007-04-11,2007-12-21,False
+Ray Lewington,Fulham,2007-12-21,2007-12-30,True
+Roy Hodgson,Fulham,2007-12-30,2010-06-30,False
+Ray Lewington,Fulham,2010-07-01,2010-07-29,True
+Mark Hughes,Fulham,2010-07-29,2011-06-01,False
+Martin Jol,Fulham,2011-06-07,2013-12-01,False
+René Meulensteen,Fulham,2013-12-01,2014-02-14,False
+Felix Magath,Fulham,2014-02-14,2014-09-18,False
+Slaviša Jokanović,Fulham,2015-12-27,2018-11-14,False
+Claudio Ranieri,Fulham,2018-11-14,2019-02-28,False
+Scott Parker,Fulham,2019-02-28,2021-06-28,False
+Marco Silva,Fulham,2021-07-01,2026-06-02,False
+Álvaro Arbeloa,Fulham,2026-07-07,,False
+David Wagner,Huddersfield,2015-11-09,2019-01-14,False
+Mark Hudson,Huddersfield,2019-01-14,2019-01-21,True
+Jan Siewert,Huddersfield,2019-01-21,2019-08-16,False
+Phil Brown,Hull,2006-12-04,2010-03-15,False
+Iain Dowie,Hull,2010-03-17,2010-05-09,False
+Steve Bruce,Hull,2012-06-08,2016-07-22,False
+Mike Phelan,Hull,2016-07-22,2017-01-03,False
+Marco Silva,Hull,2017-01-05,2017-05-25,False
+Sergej Jakirović,Hull,2025-06-11,,False
+John Lyall,Ipswich,1990-05-11,1994-12-05,False
+Paul Goddard,Ipswich,1994-12-06,1994-12-27,True
+John Wark,Ipswich,1994-12-06,1994-12-27,True
+George Burley,Ipswich,1994-12-28,2002-10-11,False
+Kieran McKenna,Ipswich,2021-12-16,2026-06-10,False
+Gary O'Neil,Ipswich,2026-06-23,,False
+Howard Wilkinson,Leeds United,1988-10-10,1996-09-10,False
+George Graham,Leeds United,1996-09-10,1998-10-01,False
+David O'Leary,Leeds United,1998-10-01,2002-06-27,False
+Terry Venables,Leeds United,2002-07-08,2003-03-21,False
+Peter Reid,Leeds United,2003-03-21,2003-11-10,False
+Eddie Gray,Leeds United,2003-11-10,2004-05-21,True
+Marcelo Bielsa,Leeds United,2018-06-15,2022-02-27,False
+Jesse Marsch,Leeds United,2022-02-28,2023-02-06,False
+Michael Skubala,Leeds United,2023-02-06,2023-02-21,True
+Javi Gracia,Leeds United,2023-02-21,2023-05-03,False
+Sam Allardyce,Leeds United,2023-05-03,2023-06-02,False
+Daniel Farke,Leeds United,2023-07-04,,False
+Brian Little,Leicester City,1991-05-30,1994-11-22,False
+Kevin MacDonald,Leicester City,1994-11-22,1994-12-14,True
+Mark McGhee,Leicester City,1994-12-14,1995-12-07,False
+Martin O'Neill,Leicester City,1995-12-21,2000-06-01,False
+Peter Taylor,Leicester City,2000-06-12,2001-09-30,False
+Dave Bassett,Leicester City,2001-10-10,2002-04-06,False
+Micky Adams,Leicester City,2002-04-07,2004-10-11,False
+Nigel Pearson,Leicester City,2011-11-15,2015-06-30,False
+Claudio Ranieri,Leicester City,2015-07-13,2017-02-23,False
+Craig Shakespeare,Leicester City,2017-02-23,2017-10-17,False
+Michael Appleton,Leicester City,2017-10-17,2017-10-25,True
+Claude Puel,Leicester City,2017-10-25,2019-02-24,False
+Adam Sadler,Leicester City,2019-02-24,2019-02-26,True
+Mike Stowell,Leicester City,2019-02-24,2019-02-26,True
+Brendan Rodgers,Leicester City,2019-02-27,2023-04-02,False
+Adam Sadler,Leicester City,2023-04-02,2023-04-10,True
+Mike Stowell,Leicester City,2023-04-02,2023-04-10,True
+Dean Smith,Leicester City,2023-04-10,2023-06-16,False
+Steve Cooper,Leicester City,2024-06-20,2024-11-24,False
+Ben Dawson,Leicester City,2024-11-24,2024-12-01,True
+Ruud van Nistelrooy,Leicester City,2024-12-01,2025-06-27,False
+Graeme Souness,Liverpool,1991-04-16,1994-01-28,False
+Roy Evans,Liverpool,1994-01-28,1998-11-12,False
+Gérard Houllier,Liverpool,1998-07-01,2001-10-14,False
+Phil Thompson,Liverpool,2001-10-14,2002-03-16,True
+Gérard Houllier,Liverpool,2002-03-17,2004-05-24,False
+Rafael Benítez,Liverpool,2004-06-16,2010-06-03,False
+Roy Hodgson,Liverpool,2010-07-01,2011-01-08,False
+Kenny Dalglish,Liverpool,2011-01-08,2012-05-16,False
+Brendan Rodgers,Liverpool,2012-06-01,2015-10-04,False
+Jürgen Klopp,Liverpool,2015-10-08,2024-05-19,False
+Arne Slot,Liverpool,2024-06-01,2026-05-30,False
+Andoni Iraola,Liverpool,2026-06-04,,False
+Rob Edwards,Luton,2022-11-17,2025-01-09,False
+Peter Reid,Manchester City,1990-11-11,1993-08-26,False
+Tony Book,Manchester City,1993-08-26,1993-08-28,True
+Brian Horton,Manchester City,1993-08-28,1995-05-16,False
+Alan Ball,Manchester City,1995-06-30,1996-08-26,False
+Joe Royle,Manchester City,1998-02-18,2001-05-21,False
+Kevin Keegan,Manchester City,2001-05-24,2005-03-11,False
+Stuart Pearce,Manchester City,2005-03-21,2007-05-14,False
+Sven-Göran Eriksson,Manchester City,2007-07-06,2008-06-02,False
+Mark Hughes,Manchester City,2008-06-04,2009-12-19,False
+Roberto Mancini,Manchester City,2009-12-19,2013-05-13,False
+Brian Kidd,Manchester City,2013-05-13,2013-06-14,True
+Manuel Pellegrini,Manchester City,2013-06-14,2016-06-30,False
+Pep Guardiola,Manchester City,2016-07-01,2026-05-24,False
+Enzo Maresca,Manchester City,2026-06-29,,False
+Alex Ferguson,Manchester United,1986-11-06,2013-06-01,False
+David Moyes,Manchester United,2013-07-01,2014-04-22,False
+Ryan Giggs,Manchester United,2014-04-22,2014-05-11,True
+Louis van Gaal,Manchester United,2014-07-14,2016-05-23,False
+José Mourinho,Manchester United,2016-05-27,2018-12-18,False
+Ole Gunnar Solskjær,Manchester United,2018-12-19,2021-11-21,False
+Michael Carrick,Manchester United,2021-11-21,2021-12-02,True
+Ralf Rangnick,Manchester United,2021-12-03,2022-05-22,True
+Erik ten Hag,Manchester United,2022-06-01,2024-10-28,False
+Ruud van Nistelrooy,Manchester United,2024-10-28,2024-11-11,True
+Ruben Amorim,Manchester United,2024-11-11,2026-01-05,False
+Darren Fletcher,Manchester United,2026-01-05,2026-01-13,True
+Michael Carrick,Manchester United,2026-01-13,2026-11-12,False
+Mauricio Pochettino,Manchester United,2026-11-18,,False
+Lennie Lawrence,Middlesbrough,1991-07-10,1994-05-19,False
+Bryan Robson,Middlesbrough,1994-05-31,2000-12-06,False
+Terry Venables,Middlesbrough,2000-12-06,2001-06-12,False
+Steve McClaren,Middlesbrough,2001-06-12,2006-05-11,False
+Gareth Southgate,Middlesbrough,2006-06-07,2009-10-20,False
+Aitor Karanka,Middlesbrough,2013-11-13,2017-03-16,False
+Steve Agnew,Middlesbrough,2017-03-16,2017-06-09,True
+Kevin Keegan,Newcastle United,1992-02-05,1997-01-08,False
+Terry McDermott,Newcastle United,1997-01-08,1997-01-14,True
+Kenny Dalglish,Newcastle United,1997-01-14,1998-08-27,False
+Ruud Gullit,Newcastle United,1998-08-28,1999-08-28,False
+Steve Clarke,Newcastle United,1999-08-28,1999-09-02,True
+Bobby Robson,Newcastle United,1999-09-02,2004-08-30,False
+John Carver,Newcastle United,2004-09-11,2004-09-13,True
+Graeme Souness,Newcastle United,2004-09-13,2006-02-02,False
+Glenn Roeder,Newcastle United,2006-02-02,2007-05-06,False
+Nigel Pearson,Newcastle United,2007-05-06,2007-05-15,True
+Sam Allardyce,Newcastle United,2007-05-15,2008-01-09,False
+Nigel Pearson,Newcastle United,2008-01-09,2008-01-16,True
+Kevin Keegan,Newcastle United,2008-01-16,2008-09-04,False
+Chris Hughton,Newcastle United,2008-09-08,2008-09-28,True
+Joe Kinnear,Newcastle United,2008-09-29,2009-04-01,False
+Alan Shearer,Newcastle United,2009-04-01,2009-05-24,False
+Chris Hughton,Newcastle United,2009-06-01,2010-12-06,False
+Alan Pardew,Newcastle United,2010-12-09,2015-01-02,False
+John Carver,Newcastle United,2015-01-02,2015-06-10,False
+Steve McClaren,Newcastle United,2015-06-10,2016-03-11,False
+Rafael Benítez,Newcastle United,2016-03-11,2019-06-30,False
+Steve Bruce,Newcastle United,2019-07-17,2021-10-20,False
+Graeme Jones,Newcastle United,2021-10-20,2021-11-08,True
+Eddie Howe,Newcastle United,2021-11-08,2026-07-30,False
+Matthias Jaissle,Newcastle United,2026-08-05,,False
+Mike Walker,Norwich,1992-06-01,1994-01-06,False
+John Deehan,Norwich,1994-01-12,1995-07-31,False
+Nigel Worthington,Norwich,2000-12-04,2006-10-02,False
+Paul Lambert,Norwich,2009-08-18,2012-06-02,False
+Chris Hughton,Norwich,2012-06-07,2014-04-06,False
+Neil Adams,Norwich,2014-04-06,2015-01-05,False
+Alex Neil,Norwich,2015-01-09,2017-03-10,False
+Daniel Farke,Norwich,2017-05-25,2021-11-06,False
+Dean Smith,Norwich,2021-11-15,2022-12-27,False
+Brian Clough,Nottingham Forest,1975-01-06,1993-05-08,False
+Frank Clark,Nottingham Forest,1993-05-12,1996-12-19,False
+Stuart Pearce,Nottingham Forest,1996-12-20,1997-05-08,True
+Dave Bassett,Nottingham Forest,1997-05-08,1999-01-05,False
+Micky Adams,Nottingham Forest,1999-01-05,1999-01-11,True
+Ron Atkinson,Nottingham Forest,1999-01-11,1999-05-16,False
+Steve Cooper,Nottingham Forest,2021-09-21,2023-12-19,False
+Nuno Espírito Santo,Nottingham Forest,2023-12-20,2025-09-09,False
+Ange Postecoglou,Nottingham Forest,2025-09-09,2025-10-18,False
+Sean Dyche,Nottingham Forest,2025-10-21,2026-02-12,False
+Vítor Pereira,Nottingham Forest,2026-02-15,2026-07-02,False
+Oliver Glasner,Nottingham Forest,2026-07-06,,False
+Joe Royle,Oldham Athletic,1982-07-14,1994-11-10,False
+Harry Redknapp,Portsmouth,2002-03-25,2004-11-24,False
+Velimir Zajec,Portsmouth,2004-12-24,2005-04-07,False
+Alain Perrin,Portsmouth,2005-04-07,2005-11-24,False
+Joe Jordan,Portsmouth,2005-11-24,2005-12-07,True
+Harry Redknapp,Portsmouth,2005-12-07,2008-10-25,False
+Joe Jordan,Portsmouth,2008-10-25,2008-10-28,True
+Tony Adams,Portsmouth,2008-10-25,2009-02-09,False
+Paul Hart,Portsmouth,2009-02-09,2009-11-24,False
+Avram Grant,Portsmouth,2009-11-26,2010-05-21,False
+Gerry Francis,QPR,1991-06-01,1994-11-11,False
+Ray Wilkins,QPR,1994-11-15,1996-09-04,False
+Neil Warnock,QPR,2010-03-01,2012-01-08,False
+Mark Hughes,QPR,2012-01-10,2012-11-23,False
+Mark Bowen,QPR,2012-11-23,2012-11-24,True
+Harry Redknapp,QPR,2012-11-24,2015-02-03,False
+Kevin Bond,QPR,2015-02-03,2015-02-12,True
+Chris Ramsey,QPR,2015-02-03,2015-11-04,False
+Steve Coppell,Reading,2003-10-09,2009-05-12,False
+Brian McDermott,Reading,2009-12-17,2013-03-11,False
+Nigel Adkins,Reading,2013-03-26,2014-12-15,False
+Dave Bassett,Sheffield United,1988-01-02,1995-12-12,False
+Neil Warnock,Sheffield United,1999-12-02,2007-05-16,False
+Chris Wilder,Sheffield United,2016-05-12,2021-03-13,False
+Paul Heckingbottom,Sheffield United,2021-03-13,2021-05-27,True
+Paul Heckingbottom,Sheffield United,2021-11-25,2023-12-05,False
+Chris Wilder,Sheffield United,2023-12-05,2025-06-18,False
+Trevor Francis,Sheffield Wednesday,1991-06-07,1995-05-20,False
+David Pleat,Sheffield Wednesday,1995-06-14,1997-11-03,False
+Peter Shreeves,Sheffield Wednesday,1997-11-03,1997-11-14,True
+Ron Atkinson,Sheffield Wednesday,1997-11-14,1998-05-17,False
+Danny Wilson,Sheffield Wednesday,1998-07-06,2000-03-21,False
+Peter Shreeves,Sheffield Wednesday,2000-03-21,2000-06-21,True
+Ian Branfoot,Southampton,1991-06-11,1994-01-10,False
+Alan Ball,Southampton,1994-01-20,1995-07-02,False
+Dave Merrington,Southampton,1995-07-14,1996-06-14,False
+Graeme Souness,Southampton,1996-07-03,1997-06-01,False
+Dave Jones,Southampton,1997-06-23,2000-01-27,False
+Glenn Hoddle,Southampton,2000-01-28,2001-03-28,False
+Stuart Gray,Southampton,2001-03-30,2001-10-21,False
+Gordon Strachan,Southampton,2001-10-22,2004-02-13,False
+Steve Wigley,Southampton,2004-02-13,2004-03-04,True
+Paul Sturrock,Southampton,2004-03-04,2004-08-23,False
+Steve Wigley,Southampton,2004-08-23,2004-12-10,False
+Harry Redknapp,Southampton,2004-12-08,2005-12-02,False
+Nigel Adkins,Southampton,2010-09-12,2013-01-18,False
+Mauricio Pochettino,Southampton,2013-01-18,2014-05-27,False
+Ronald Koeman,Southampton,2014-06-16,2016-06-14,False
+Claude Puel,Southampton,2016-06-30,2017-06-14,False
+Mauricio Pellegrino,Southampton,2017-06-23,2018-03-12,False
+Mark Hughes,Southampton,2018-03-14,2018-12-03,False
+Kelvin Davis,Southampton,2018-12-03,2018-12-05,True
+Ralph Hasenhüttl,Southampton,2018-12-06,2022-11-07,False
+Rubén Sellés,Southampton,2022-11-07,2022-11-10,True
+Nathan Jones,Southampton,2022-11-10,2023-02-12,False
+Rubén Sellés,Southampton,2023-02-12,2023-05-28,False
+Russell Martin,Southampton,2023-06-21,2024-12-15,False
+Simon Rusk,Southampton,2024-12-15,2024-12-23,True
+Ivan Jurić,Southampton,2024-12-23,2025-04-07,False
+Simon Rusk,Southampton,2025-04-07,2025-05-25,True
+Tony Pulis,Stoke,2006-06-15,2013-05-21,False
+Mark Hughes,Stoke,2013-05-30,2018-01-06,False
+Eddie Niedzwiecki,Stoke,2018-01-08,2018-01-15,True
+Paul Lambert,Stoke,2018-01-15,2018-05-18,False
+Peter Reid,Sunderland,1995-03-29,2002-10-07,False
+Howard Wilkinson,Sunderland,2002-10-10,2003-03-10,False
+Mick McCarthy,Sunderland,2003-03-12,2006-03-06,False
+Kevin Ball,Sunderland,2006-03-07,2006-05-31,True
+Roy Keane,Sunderland,2006-08-30,2008-12-04,False
+Ricky Sbragia,Sunderland,2008-12-04,2009-05-24,False
+Steve Bruce,Sunderland,2009-06-03,2011-11-30,False
+Martin O'Neill,Sunderland,2011-12-03,2013-03-30,False
+Paolo Di Canio,Sunderland,2013-03-31,2013-09-22,False
+Kevin Ball,Sunderland,2013-09-22,2013-10-08,True
+Gus Poyet,Sunderland,2013-10-08,2015-03-16,False
+Dick Advocaat,Sunderland,2015-03-17,2015-10-04,False
+Sam Allardyce,Sunderland,2015-10-09,2016-07-22,False
+David Moyes,Sunderland,2016-07-23,2017-05-22,False
+Régis Le Bris,Sunderland,2024-07-01,,False
+Brendan Rodgers,Swansea,2010-07-16,2012-06-01,False
+Michael Laudrup,Swansea,2012-06-15,2014-02-04,False
+Garry Monk,Swansea,2014-02-04,2015-12-09,False
+Alan Curtis,Swansea,2015-12-09,2016-01-18,True
+Francesco Guidolin,Swansea,2016-01-18,2016-10-03,False
+Bob Bradley,Swansea,2016-10-03,2016-12-27,False
+Alan Curtis,Swansea,2016-12-27,2017-01-03,True
+Paul Clement,Swansea,2017-01-03,2017-12-20,False
+Leon Britton,Swansea,2017-12-20,2017-12-28,True
+Carlos Carvalhal,Swansea,2017-12-28,2018-05-18,False
+John Gorman,Swindon Town,1993-06-04,1994-11-21,False
+Doug Livermore,Tottenham,1992-05-27,1993-06-19,False
+Ossie Ardiles,Tottenham,1993-06-19,1994-11-01,False
+Steve Perryman,Tottenham,1994-11-01,1994-11-15,True
+Gerry Francis,Tottenham,1994-11-15,1997-11-19,False
+Christian Gross,Tottenham,1997-11-25,1998-09-05,False
+David Pleat,Tottenham,1998-08-30,1998-10-03,True
+Chris Hughton,Tottenham,1998-09-07,1998-10-01,True
+George Graham,Tottenham,1998-10-05,2001-03-16,False
+David Pleat,Tottenham,2001-03-16,2001-04-02,True
+Glenn Hoddle,Tottenham,2001-04-02,2003-09-21,False
+David Pleat,Tottenham,2003-09-21,2004-06-03,True
+Jacques Santini,Tottenham,2004-06-03,2004-11-05,False
+Martin Jol,Tottenham,2004-11-05,2007-10-25,False
+Clive Allen,Tottenham,2007-10-25,2007-10-29,True
+Alex Inglethorpe,Tottenham,2007-10-25,2007-10-29,True
+Juande Ramos,Tottenham,2007-10-27,2008-10-25,False
+Clive Allen,Tottenham,2008-10-25,2008-10-26,True
+Harry Redknapp,Tottenham,2008-10-26,2012-06-13,False
+André Villas-Boas,Tottenham,2012-07-06,2013-12-16,False
+Tim Sherwood,Tottenham,2013-12-16,2014-05-13,False
+Mauricio Pochettino,Tottenham,2014-05-27,2019-11-19,False
+José Mourinho,Tottenham,2019-11-20,2021-04-19,False
+Ryan Mason,Tottenham,2021-04-19,2021-06-30,True
+Nuno Espírito Santo,Tottenham,2021-06-30,2021-11-01,False
+Antonio Conte,Tottenham,2021-11-02,2023-03-26,False
+Cristian Stellini,Tottenham,2023-03-26,2023-04-24,True
+Ryan Mason,Tottenham,2023-04-24,2023-05-28,True
+Ange Postecoglou,Tottenham,2023-06-06,2025-06-06,False
+Thomas Frank,Tottenham,2025-06-12,2026-02-11,False
+Igor Tudor,Tottenham,2026-02-14,2026-03-29,False
+Roberto De Zerbi,Tottenham,2026-03-31,,False
+Graham Taylor,Watford,1996-02-21,2001-06-01,False
+Aidy Boothroyd,Watford,2005-03-29,2008-11-03,False
+Quique Sánchez Flores,Watford,2015-06-05,2016-05-15,False
+Walter Mazzarri,Watford,2016-07-01,2017-05-21,False
+Marco Silva,Watford,2017-05-27,2018-01-21,False
+Javi Gracia,Watford,2018-01-21,2019-09-07,False
+Quique Sánchez Flores,Watford,2019-09-07,2019-12-01,False
+Hayden Mullins,Watford,2019-12-02,2019-12-07,True
+Nigel Pearson,Watford,2019-12-08,2020-07-19,False
+Hayden Mullins,Watford,2020-07-19,2020-08-15,True
+Xisco Muñoz,Watford,2020-12-20,2021-10-03,False
+Claudio Ranieri,Watford,2021-10-04,2022-01-24,False
+Roy Hodgson,Watford,2022-01-25,2022-05-22,False
+Gary Megson,West Brom,2000-03-09,2004-10-26,False
+Frank Burrows,West Brom,2004-10-27,2004-11-08,True
+Bryan Robson,West Brom,2004-11-09,2006-09-18,False
+Tony Mowbray,West Brom,2006-10-18,2009-06-16,False
+Roberto Di Matteo,West Brom,2009-06-30,2011-02-06,False
+Michael Appleton,West Brom,2011-02-06,2011-02-14,True
+Roy Hodgson,West Brom,2011-02-14,2012-05-13,False
+Steve Clarke,West Brom,2012-06-08,2013-12-14,False
+Keith Downing,West Brom,2013-12-14,2014-01-09,True
+Pepe Mel,West Brom,2014-01-09,2014-05-12,False
+Alan Irvine,West Brom,2014-06-14,2014-12-29,False
+Rob Kelly,West Brom,2014-12-29,2015-01-01,True
+Tony Pulis,West Brom,2015-01-01,2017-11-20,False
+Gary Megson,West Brom,2017-11-20,2017-11-29,True
+Alan Pardew,West Brom,2017-11-29,2018-04-02,False
+Darren Moore,West Brom,2018-04-02,2019-03-09,False
+Slaven Bilić,West Brom,2019-06-13,2020-12-16,False
+Sam Allardyce,West Brom,2020-12-16,2021-05-23,False
+Billy Bonds,West Ham,1990-02-23,1994-08-10,False
+Harry Redknapp,West Ham,1994-08-10,2001-05-09,False
+Glenn Roeder,West Ham,2001-05-09,2003-04-24,False
+Trevor Brooking,West Ham,2003-04-24,2003-05-12,True
+Alan Pardew,West Ham,2003-10-20,2006-12-11,False
+Alan Curbishley,West Ham,2006-12-13,2008-09-03,False
+Kevin Keen,West Ham,2008-09-03,2008-09-15,True
+Gianfranco Zola,West Ham,2008-09-15,2010-05-11,False
+Avram Grant,West Ham,2010-06-03,2011-05-15,False
+Kevin Keen,West Ham,2011-05-15,2011-06-01,True
+Sam Allardyce,West Ham,2011-06-01,2015-05-24,False
+Slaven Bilić,West Ham,2015-06-09,2017-11-06,False
+David Moyes,West Ham,2017-11-07,2018-05-16,False
+Manuel Pellegrini,West Ham,2018-05-22,2019-12-28,False
+David Moyes,West Ham,2019-12-29,2024-05-19,False
+Julen Lopetegui,West Ham,2024-07-01,2025-01-08,False
+Graham Potter,West Ham,2025-01-09,2025-09-27,False
+Nuno Espírito Santo,West Ham,2025-09-27,2026-11-03,False
+Paul Jewell,Wigan,2001-06-12,2007-05-14,False
+Chris Hutchings,Wigan,2007-05-14,2007-11-05,False
+Frank Barlow,Wigan,2007-11-05,2007-11-26,True
+Steve Bruce,Wigan,2007-11-26,2009-06-03,False
+Roberto Martínez,Wigan,2009-06-15,2013-05-28,False
+Joe Kinnear,Wimbledon,1992-01-19,1999-06-09,False
+Egil Olsen,Wimbledon,1999-06-09,2000-05-01,False
+Terry Burton,Wimbledon,2000-05-01,2002-04-25,False
+Dave Jones,Wolves,2001-01-03,2004-11-11,False
+Mick McCarthy,Wolves,2006-08-05,2012-02-14,False
+Terry Connor,Wolves,2012-02-24,2012-06-30,False
+Nuno Espírito Santo,Wolves,2017-05-31,2021-05-23,False
+Bruno Lage,Wolves,2021-06-09,2022-10-02,False
+Steve Davis,Wolves,2022-10-03,2022-11-13,True
+Julen Lopetegui,Wolves,2022-11-14,2023-08-08,False
+Gary O'Neil,Wolves,2023-08-09,2024-12-15,False
+Vítor Pereira,Wolves,2024-12-19,2025-11-02,False
+James Collins,Wolves,2025-11-02,2025-11-12,True
+Rob Edwards,Wolves,2025-11-12,2026-06-11,False

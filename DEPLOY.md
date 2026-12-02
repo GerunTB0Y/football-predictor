@@ -41,7 +41,7 @@ If they don't exist yet, run the pipeline in order:
 
 ```powershell
 # From the tennis-predictor workspace root
-.\venv\Scripts\python.exe "Football Predictor/data/create_sample_dataset.py"
+.\venv\Scripts\python.exe "Football Predictor/data/download_data.py"
 .\venv\Scripts\python.exe "Football Predictor/src/prepare_data.py"
 .\venv\Scripts\python.exe "Football Predictor/src/train_model.py"
 ```
@@ -69,7 +69,8 @@ football-predictor/           ← GitHub repo root
 │   └── streamlit_app.py
 ├── data/
 │   ├── premier_league.csv
-│   └── create_sample_dataset.py
+│   ├── managers.csv
+│   └── download_data.py
 ├── models/
 │   ├── random_forest.joblib
 │   ├── preprocessor.joblib

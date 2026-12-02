@@ -75,6 +75,18 @@ RATING_COLS = [
     "home_gd_long", "away_gd_long",
 ]
 
+MANAGERS_CSV = ROOT / "data" / "managers.csv"
+NEW_MANAGER_GAMES = 10     # "new manager" = fewer than this many league games in charge
+MANAGER_PPG_PRIOR = 1.35   # league-average points per game, used to steady small samples
+MANAGER_PPG_WEIGHT = 10    # how many games' worth of weight the prior gets
+
+MANAGER_COLS = [
+    "home_mgr_games", "away_mgr_games",
+    "home_mgr_new", "away_mgr_new",
+    "home_mgr_ppg", "away_mgr_ppg",
+    "home_mgr_exp", "away_mgr_exp",
+]
+
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -176,6 +188,105 @@ def build_ratings(df: pd.DataFrame) -> TeamRatings:
 
 
 # ---------------------------------------------------------------------------
+# Managers: who is in charge, for how long, and how well they are doing
+# ---------------------------------------------------------------------------
+
+def load_managers(path: pathlib.Path = MANAGERS_CSV) -> pd.DataFrame:
+    """Manager spells (Manager, Club, From, Until, Caretaker). Empty if missing."""
+    if not path.exists():
+        return pd.DataFrame(columns=["Manager", "Club", "From", "Until", "Caretaker"])
+    spells = pd.read_csv(path, keep_default_na=False)
+    spells["From"] = pd.to_datetime(spells["From"])
+    spells["Until"] = pd.to_datetime(spells["Until"].replace("", None))
+    return spells.sort_values("From").reset_index(drop=True)
+
+
+class ManagerStats:
+    """Track each manager's league record, match by match.
+
+    Only matches inside the dataset count, so a manager's experience before
+    2005/06 (or outside the Premier League) is not included.
+    """
+
+    def __init__(self, spells: pd.DataFrame) -> None:
+        # Per club: spell start dates (sorted) plus the matching rows, so the
+        # manager on any date is found with a fast binary search.
+        self.by_club = {
+            club: (grp["From"].to_numpy(dtype="datetime64[ns]"), grp.to_dict("records"))
+            for club, grp in spells.sort_values("From").groupby("Club")
+        }
+        self.club_games: dict[tuple[str, str], int] = {}     # (manager, club) -> games
+        self.club_points: dict[tuple[str, str], int] = {}
+        self.club_results: dict[tuple[str, str], list[str]] = {}  # W/D/L in order
+        self.total_games: dict[str, int] = {}                 # manager -> all PL games
+
+    def manager_on(self, club: str, when: pd.Timestamp) -> dict | None:
+        """The manager in charge of a club on a date (the latest spell started by then)."""
+        entry = self.by_club.get(club)
+        if entry is None:
+            return None
+        starts, rows = entry
+        i = int(np.searchsorted(starts, np.datetime64(pd.Timestamp(when), "ns"), side="right")) - 1
+        if i < 0:
+            return None
+        row = rows[i]
+        return {"name": row["Manager"], "from": row["From"], "caretaker": bool(row["Caretaker"])}
+
+    def features(self, home: str, away: str, when: pd.Timestamp) -> dict[str, float]:
+        out: dict[str, float] = {}
+        for side, club in (("home", home), ("away", away)):
+            mgr = self.manager_on(club, when)
+            if mgr is None:
+                out.update({f"{side}_mgr_games": np.nan, f"{side}_mgr_new": np.nan,
+                            f"{side}_mgr_ppg": np.nan, f"{side}_mgr_exp": np.nan})
+                continue
+            key = (mgr["name"], club)
+            games = self.club_games.get(key, 0)
+            points = self.club_points.get(key, 0)
+            out[f"{side}_mgr_games"] = float(games)
+            out[f"{side}_mgr_new"] = float(games < NEW_MANAGER_GAMES)
+            out[f"{side}_mgr_ppg"] = (
+                (points + MANAGER_PPG_PRIOR * MANAGER_PPG_WEIGHT) / (games + MANAGER_PPG_WEIGHT)
+            )
+            out[f"{side}_mgr_exp"] = float(self.total_games.get(mgr["name"], 0))
+        return out
+
+    def update(self, home: str, away: str, when: pd.Timestamp, home_goals: int, away_goals: int) -> None:
+        gd = home_goals - away_goals
+        for club, pts in ((home, 3 if gd > 0 else 1 if gd == 0 else 0),
+                          (away, 3 if gd < 0 else 1 if gd == 0 else 0)):
+            mgr = self.manager_on(club, when)
+            if mgr is None:
+                continue
+            key = (mgr["name"], club)
+            self.club_games[key] = self.club_games.get(key, 0) + 1
+            self.club_points[key] = self.club_points.get(key, 0) + pts
+            self.club_results.setdefault(key, []).append("W" if pts == 3 else "D" if pts == 1 else "L")
+            self.total_games[mgr["name"]] = self.total_games.get(mgr["name"], 0) + 1
+
+    def record(self, club: str, when: pd.Timestamp) -> dict | None:
+        """Current manager's details for display: name, start date, games, points."""
+        mgr = self.manager_on(club, when)
+        if mgr is None:
+            return None
+        key = (mgr["name"], club)
+        results = self.club_results.get(key, [])
+        return {**mgr, "games": self.club_games.get(key, 0),
+                "points": self.club_points.get(key, 0),
+                "wins": results.count("W"), "draws": results.count("D"), "losses": results.count("L"),
+                "last5": results[-5:],
+                "pl_games": self.total_games.get(mgr["name"], 0)}
+
+
+def build_manager_stats(df: pd.DataFrame, spells: pd.DataFrame | None = None) -> ManagerStats:
+    """Replay every match in date order and return the managers' records."""
+    stats = ManagerStats(load_managers() if spells is None else spells)
+    for r in df.sort_values("Date").itertuples():
+        stats.update(r.HomeTeam, r.AwayTeam, r.Date, int(r.FTHG), int(r.FTAG))
+    return stats
+
+
+# ---------------------------------------------------------------------------
 # Core feature computation
 # ---------------------------------------------------------------------------
 
@@ -207,11 +318,12 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         "home_rest_days", "away_rest_days", "rest_diff",
         "home_goals_scored_avg", "home_goals_conceded_avg",
         "away_goals_scored_avg", "away_goals_conceded_avg",
-    ] + RATING_COLS
+    ] + RATING_COLS + MANAGER_COLS
     for col in feature_cols:
         df[col] = np.nan
 
     ratings = TeamRatings()
+    managers = ManagerStats(load_managers())
 
     for idx in range(len(df)):
         match = df.iloc[idx]
@@ -224,6 +336,11 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         for col, val in ratings.features(home, away).items():
             df.at[idx, col] = val
         ratings.update(home, away, int(match["FTHG"]), int(match["FTAG"]))
+
+        # --- Manager: games in charge, new-manager flag, record, experience --
+        for col, val in managers.features(home, away, date).items():
+            df.at[idx, col] = val
+        managers.update(home, away, date, int(match["FTHG"]), int(match["FTAG"]))
 
         # All prior matches (strictly before this match's date)
         prior = df.iloc[:idx]
@@ -374,7 +491,12 @@ def chronological_split(
     validation  : penultimate season
     holdout     : final season
     """
-    seasons = sorted(df["Season"].unique())
+    # Only complete seasons are used. The season in progress stays in the raw
+    # data (the app uses it for current form) but is not used for training or
+    # testing, because a part-season would make the test score unreliable.
+    counts = df.groupby("Season").size()
+    complete = counts[counts >= 0.9 * counts.max()].index
+    seasons = sorted(s for s in df["Season"].unique() if s in complete)
 
     if len(seasons) < 3:
         raise ValueError(

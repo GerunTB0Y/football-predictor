@@ -25,6 +25,7 @@ Notes:
 
 import base64
 import functools
+import importlib
 import pathlib
 import random
 import re
@@ -45,12 +46,23 @@ DATA_FILE = ROOT / "data" / "premier_league.csv"
 MODELS_DIR = ROOT / "models"
 SRC_DIR = ROOT / "src"
 
-sys.path.insert(0, str(SRC_DIR))
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
+
+# Streamlit only reloads this file when the code changes, not the modules in
+# src/. Reload them on every run so an update to src/ (for example after a
+# git push to Streamlit Cloud) never leaves a stale copy in memory, which
+# shows up as "ImportError: cannot import name ...".
+import feature_engineering as _feature_engineering  # noqa: E402
+import prepare_data as _prepare_data  # noqa: E402
+importlib.reload(_prepare_data)
+importlib.reload(_feature_engineering)
+
 from feature_engineering import FEATURE_COLS  # noqa: E402
 from prepare_data import (  # noqa: E402
     FORM_WINDOW, H2H_WINDOW,
     _points_from_result, _goals_for, _goals_against,
-    _team_result, build_ratings,
+    _team_result, build_ratings, build_manager_stats, NEW_MANAGER_GAMES,
 )
 
 
@@ -437,16 +449,35 @@ def _get_squad_data(team: str, seed: int) -> list[dict]:
 # Data loading — cached so it only runs once per session
 # ---------------------------------------------------------------------------
 
-@st.cache_data(show_spinner="Loading match data...")
+def data_version() -> str:
+    """Changes whenever the data or model files change on disk.
+
+    Passed into every cached function, so Streamlit's caches refresh after new
+    results are downloaded or the model is retrained, without a restart.
+    """
+    files = [DATA_FILE, ROOT / "data" / "managers.csv", MODELS_DIR / "random_forest.joblib",
+             MODELS_DIR / "preprocessor.joblib", MODELS_DIR / "metrics.json"]
+    return "|".join(f"{f.name}:{f.stat().st_mtime_ns}" for f in files if f.exists())
+
+
 def load_match_data() -> pd.DataFrame:
+    return _load_match_data(data_version())
+
+
+@st.cache_data(show_spinner="Loading match data...")
+def _load_match_data(version: str) -> pd.DataFrame:
     """Load and sort the full match dataset."""
     df = pd.read_csv(DATA_FILE)
     df["Date"] = pd.to_datetime(df["Date"])
     return df.sort_values("Date").reset_index(drop=True)
 
 
-@st.cache_resource(show_spinner="Loading model...")
 def load_model_and_preprocessor():
+    return _load_model_and_preprocessor(data_version())
+
+
+@st.cache_resource(show_spinner="Loading model...")
+def _load_model_and_preprocessor(version: str):
     """Load and cache the trained model and preprocessing pipeline."""
     model = joblib.load(MODELS_DIR / "random_forest.joblib")
     preprocessor = joblib.load(MODELS_DIR / "preprocessor.joblib")
@@ -916,6 +947,8 @@ def _render_coaches_tab(
 ) -> None:
     """Render the Coaches tactical scouting view."""
 
+    _render_manager_cards(home_team, away_team)
+    st.divider()
     _render_lineup_changes(home_team, away_team)
     st.divider()
 
@@ -1105,6 +1138,13 @@ TEAM_STYLE: dict[str, tuple[str, str]] = {
     "Southampton": ("SOU", "#d71920"),
     "Tottenham": ("TOT", "#132257"),
     "West Ham": ("WHU", "#7a263a"),
+    "Coventry": ("COV", "#3a9ad9"),
+    "Hull": ("HUL", "#f5a12d"),
+    "Ipswich": ("IPS", "#0044a9"),
+    "Sunderland": ("SUN", "#eb172b"),
+    "Wolves": ("WOL", "#c9971e"),
+    "Sheffield United": ("SHU", "#ee2737"),
+    "Luton": ("LUT", "#f78f1e"),
 }
 
 # How much each unavailable starter weakens a team. This is a simple rule of
@@ -1139,6 +1179,8 @@ TEAM_TRIM: dict[str, str] = {
     "Liverpool": "#00b2a9", "Manchester City": "#1c2c5b", "Manchester United": "#fbe122",
     "Newcastle United": "#ffffff", "Nottingham Forest": "#ffffff", "Southampton": "#ffffff",
     "Tottenham": "#ffffff", "West Ham": "#1bb1e7",
+    "Coventry": "#ffffff", "Hull": "#000000", "Ipswich": "#ffffff", "Sunderland": "#ffffff",
+    "Wolves": "#231f20", "Sheffield United": "#ffffff", "Luton": "#002d62",
 }
 
 
@@ -1208,8 +1250,12 @@ def player_picture_uri(team: str, player_name: str) -> str:
     return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
 
 
-@st.cache_data(show_spinner=False)
 def load_metrics() -> dict:
+    return _load_metrics(data_version())
+
+
+@st.cache_data(show_spinner=False)
+def _load_metrics(version: str) -> dict:
     """Hold-out accuracy saved by src/train_model.py (empty if not trained yet)."""
     path = MODELS_DIR / "metrics.json"
     if not path.exists():
@@ -1218,8 +1264,12 @@ def load_metrics() -> dict:
     return json.loads(path.read_text())
 
 
-@st.cache_data(show_spinner="Running prediction...")
 def get_prediction(home_team: str, away_team: str) -> tuple[tuple[float, float, float], dict]:
+    return _get_prediction(home_team, away_team, data_version())
+
+
+@st.cache_data(show_spinner="Running prediction...")
+def _get_prediction(home_team: str, away_team: str, version: str) -> tuple[tuple[float, float, float], dict]:
     """Model probabilities and pre-match features for a fixture (cached per pair)."""
     df = load_match_data()
     probs = predict(home_team, away_team, df)
@@ -1228,8 +1278,12 @@ def get_prediction(home_team: str, away_team: str) -> tuple[tuple[float, float, 
     return probs, features
 
 
-@st.cache_data(show_spinner=False)
 def expected_goals(home_team: str, away_team: str) -> tuple[float, float]:
+    return _expected_goals(home_team, away_team, data_version())
+
+
+@st.cache_data(show_spinner=False)
+def _expected_goals(home_team: str, away_team: str, version: str) -> tuple[float, float]:
     """Expected goals for each side from attack/defence strength over the last 38 games."""
     df = load_match_data()
     recent = df[df["Season"] == df["Season"].max()]
@@ -1311,13 +1365,38 @@ def prediction_reasons(features: dict, home_team: str, away_team: str) -> list[s
     return [text for _, text in reasons[:3]]
 
 
+def _season_label(start_year: int) -> str:
+    return f"{start_year}/{(start_year + 1) % 100:02d}"
+
+
+def get_manager_stats():
+    return _get_manager_stats(data_version())
+
+
+@st.cache_resource(show_spinner="Loading manager records...")
+def _get_manager_stats(version: str):
+    """Every manager's Premier League record, replayed from the results."""
+    return build_manager_stats(load_match_data())
+
+
+def manager_record(team: str) -> dict | None:
+    df = load_match_data()
+    return get_manager_stats().record(team, df["Date"].max() + pd.Timedelta(days=1))
+
+
 def _render_match_header(home_team: str, away_team: str, features: dict) -> None:
     def _side(team: str, venue: str, last5: list[str]) -> str:
+        mgr = manager_record(team)
+        mgr_line = (
+            f"<div style='font-size:0.8rem; color:#57606a; margin-top:2px;'>👔 {mgr['name']}"
+            f"{' (caretaker)' if mgr['caretaker'] else ''}</div>" if mgr else ""
+        )
         return (
             f"<div style='text-align:center; flex:1;'>"
             f"<div style='margin:0 auto 6px; height:76px; display:flex; align-items:center; "
             f"justify-content:center;'>{club_badge_html(team, 66)}</div>"
             f"<div style='font-size:1.15rem; font-weight:700;'>{team}</div>"
+            f"{mgr_line}"
             f"<div style='font-size:0.8rem; color:#57606a; margin:2px 0 6px;'>{venue}</div>"
             f"<div>{_form_strip(last5)}</div>"
             f"</div>"
@@ -1387,7 +1466,18 @@ def _render_key_numbers(home_team: str, away_team: str, home_out: float, away_ou
         st.metric("Over 2.5 goals", f"{over:.0%}")
         st.caption("Chance of 3 or more goals in the match")
     with c3, st.container(border=True):
-        if metrics:
+        if metrics and "backtest_accuracy" in metrics:
+            acc, base = metrics["backtest_accuracy"], metrics["backtest_home_pick"]
+            seasons = metrics["backtest_seasons"]
+            gap = round((acc - base) * 100)
+            st.metric("Model accuracy", f"{acc:.0%}",
+                      f"{gap:+d} pts vs always-home" if gap else None)
+            st.caption(
+                f"Average over {len(seasons)} seasons ({_season_label(seasons[0])}–"
+                f"{_season_label(seasons[-1])}). Latest season: "
+                f"{metrics['holdout_accuracy']:.0%} vs {metrics['home_pick_baseline']:.0%}."
+            )
+        elif metrics:
             acc, base = metrics["holdout_accuracy"], metrics["home_pick_baseline"]
             gap = round((acc - base) * 100)
             st.metric("Model accuracy", f"{acc:.0%}",
@@ -1590,6 +1680,45 @@ def _team_title(team: str, prefix: str = "") -> str:
     )
 
 
+def _render_manager_cards(home_team: str, away_team: str) -> None:
+    """Coach view: each manager's time in charge and record at the club."""
+    st.markdown("#### 👔 Managers")
+    for col, team, icon in zip(st.columns(2), (home_team, away_team), ("🏠", "✈️")):
+        mgr = manager_record(team)
+        with col, st.container(border=True):
+            st.markdown(_team_title(team, icon), unsafe_allow_html=True)
+            if mgr is None:
+                st.caption("No manager data for this club.")
+                continue
+            badges = []
+            if mgr["caretaker"]:
+                badges.append("🟡 Caretaker")
+            if mgr["games"] < NEW_MANAGER_GAMES:
+                badges.append("🆕 New in the job")
+            st.markdown(f"**{mgr['name']}**" + (" · " + " · ".join(badges) if badges else ""))
+            st.caption(f"In charge since {mgr['from']:%d %b %Y}")
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("League games", mgr["games"])
+            ppg = mgr["points"] / mgr["games"] if mgr["games"] else float("nan")
+            m2.metric("Points / game", f"{ppg:.2f}" if mgr["games"] else "—")
+            m3.metric("Total PL games", mgr["pl_games"], help="Premier League games at all clubs since 2005/06")
+            if mgr["games"]:
+                st.markdown(
+                    f"Record at {team}: **{mgr['wins']}W {mgr['draws']}D {mgr['losses']}L**"
+                    f" &nbsp; {_form_strip(mgr['last5'])}",
+                    unsafe_allow_html=True,
+                )
+                recent_pts = sum(3 if r == "W" else 1 if r == "D" else 0 for r in mgr["last5"])
+                if len(mgr["last5"]) == 5 and recent_pts <= 3:
+                    st.warning(f"Under pressure: {recent_pts} pts from the last 5 games.")
+    st.caption(
+        "Counted from Premier League games since 2005/06 only. Manager stats are shown for "
+        "context; testing showed they did not improve the model's accuracy, so the "
+        "prediction does not use them."
+    )
+
+
 def _render_lineup_changes(home_team: str, away_team: str) -> None:
     """Coach view: who comes in for whom, and how much cover is left."""
     st.markdown("#### 🔁 Line-up changes")
@@ -1597,6 +1726,9 @@ def _render_lineup_changes(home_team: str, away_team: str) -> None:
         plan = plan_lineup(team)
         with col, st.container(border=True):
             st.markdown(_team_title(team, icon), unsafe_allow_html=True)
+            if not _squad(team):
+                st.caption("No squad data for this club yet.")
+                continue
             if not plan["changes"]:
                 st.markdown("✅ Full-strength XI available.")
             for player_out, player_in, pos in plan["changes"]:
@@ -1614,13 +1746,18 @@ def _render_squad_tab(home_team: str, away_team: str) -> None:
     st.caption(
         "Mark any player, starter or substitute, as unavailable. Missing starters are "
         "replaced by the best substitute in the same position (↑ on the pitch), and the "
-        "prediction at the top updates. Ratings and the starting injury list are simulated."
+        "prediction at the top updates. Squad lists are illustrative (based on 2023/24 "
+        "line-ups, not today's squads); ratings and the starting injury list are simulated."
     )
 
     teams = ((home_team, "🏠 Home"), (away_team, "✈️ Away"))
     for col, (team, venue) in zip(st.columns(2), teams):
         with col, st.container(border=True):
             st.markdown(_team_title(team, venue), unsafe_allow_html=True)
+            if not _squad(team):
+                st.info(f"No squad data for {team} yet. The prediction still works; "
+                        "it just can't be adjusted for missing players.")
+                continue
             _unavailable_players(team)  # make sure the default list exists
             out = st.multiselect(
                 "Unavailable players",
@@ -1637,6 +1774,8 @@ def _render_squad_tab(home_team: str, away_team: str) -> None:
 
     # Full squad lists need the whole page width to stay readable
     for team, venue in teams:
+        if not _squad(team):
+            continue
         with st.expander(f"📋 {venue} · {team} — full squad (11 starters + 7 subs)"):
             _render_squad_table(team)
 
@@ -1702,7 +1841,8 @@ def main() -> None:
     )
 
     df = load_match_data()
-    all_teams = sorted(df["HomeTeam"].unique().tolist())
+    current_season = df["Season"].max()
+    all_teams = sorted(df.loc[df["Season"] == current_season, "HomeTeam"].unique().tolist())
     st.session_state.setdefault("home", "Manchester City" if "Manchester City" in all_teams else all_teams[0])
     st.session_state.setdefault("away", "Arsenal" if "Arsenal" in all_teams else all_teams[1])
 
@@ -1724,7 +1864,11 @@ def main() -> None:
             "Trained Random Forest using pre-match data only: Elo rating, form, "
             "home/away record, head-to-head and goal averages. No betting odds."
         )
-        st.caption("⚠️ The match data in this demo is simulated, not real results.")
+        st.caption(
+            f"📅 Real Premier League results {_season_label(int(df['Season'].min()))} to "
+            f"{df['Date'].max():%d %b %Y} (football-data.co.uk). Managers from Wikipedia. "
+            f"Teams: {_season_label(int(current_season))} season."
+        )
 
     # ------------------------------------------------------------ Main area
     st.title("Premier League Match Predictor")
