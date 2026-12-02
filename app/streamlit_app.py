@@ -26,6 +26,7 @@ Notes:
 import pathlib
 import random
 import sys
+from collections import Counter
 
 import joblib
 import numpy as np
@@ -320,6 +321,71 @@ TEAM_SQUADS: dict[str, list[dict]] = {
     ],
 }
 
+# Substitutes' bench: 7 per team (1 GK, 2 DEF, 2 MID, 2 FWD) as (shirt no, name, position).
+# The Premier League allows 9 substitutes; 7 keeps the view compact.
+TEAM_BENCH: dict[str, list[tuple[int, str, str]]] = {
+    "Arsenal": [(32, "Aaron Ramsdale", "GK"), (15, "Jakub Kiwior", "DEF"), (18, "Takehiro Tomiyasu", "DEF"),
+                (5, "Thomas Partey", "MID"), (20, "Jorginho", "MID"), (19, "Leandro Trossard", "FWD"),
+                (14, "Eddie Nketiah", "FWD")],
+    "Aston Villa": [(25, "Robin Olsen", "GK"), (14, "Pau Torres", "DEF"), (18, "Álex Moreno", "DEF"),
+                    (44, "Boubacar Kamara", "MID"), (21, "Jacob Ramsey", "MID"), (19, "Moussa Diaby", "FWD"),
+                    (24, "Jhon Durán", "FWD")],
+    "Bournemouth": [(42, "Mark Travers", "GK"), (27, "Illia Zabarnyi", "DEF"), (25, "Marcos Senesi", "DEF"),
+                    (12, "Tyler Adams", "MID"), (29, "Alex Scott", "MID"), (19, "Justin Kluivert", "FWD"),
+                    (24, "Antoine Semenyo", "FWD")],
+    "Brentford": [(22, "Thomas Strakosha", "GK"), (33, "Nathan Collins", "DEF"), (30, "Mads Roerslev", "DEF"),
+                  (27, "Vitaly Janelt", "MID"), (15, "Frank Onyeka", "MID"), (11, "Yoane Wissa", "FWD"),
+                  (23, "Keane Lewis-Potter", "FWD")],
+    "Brighton": [(23, "Bart Verbruggen", "GK"), (29, "Jan Paul van Hecke", "DEF"), (34, "Joël Veltman", "DEF"),
+                 (15, "Jakub Moder", "MID"), (18, "James Milner", "MID"), (28, "Evan Ferguson", "FWD"),
+                 (19, "João Pedro", "FWD")],
+    "Burnley": [(49, "Arijanet Muric", "GK"), (28, "Ameen Al-Dakhil", "DEF"), (22, "Vitinho", "DEF"),
+                (18, "Josh Brownhill", "MID"), (21, "Aaron Ramsey", "MID"), (30, "Luca Koleosho", "FWD"),
+                (25, "Zeki Amdouni", "FWD")],
+    "Chelsea": [(28, "Đorđe Petrović", "GK"), (26, "Levi Colwill", "DEF"), (27, "Malo Gusto", "DEF"),
+                (20, "Cole Palmer", "MID"), (45, "Roméo Lavia", "MID"), (18, "Christopher Nkunku", "FWD"),
+                (11, "Noni Madueke", "FWD")],
+    "Crystal Palace": [(30, "Dean Henderson", "GK"), (26, "Chris Richards", "DEF"), (17, "Nathaniel Clyne", "DEF"),
+                       (29, "Naouirou Ahamada", "MID"), (44, "Jairo Riedewald", "MID"), (19, "Jordan Ayew", "FWD"),
+                       (22, "Odsonne Édouard", "FWD")],
+    "Everton": [(12, "João Virgínia", "GK"), (22, "Ben Godfrey", "DEF"), (18, "Ashley Young", "DEF"),
+                (21, "André Gomes", "MID"), (26, "Tom Davies", "MID"), (11, "Arnaut Danjuma", "FWD"),
+                (19, "Beto", "FWD")],
+    "Fulham": [(30, "Marek Rodák", "GK"), (31, "Issa Diop", "DEF"), (33, "Calvin Bassey", "DEF"),
+               (25, "Tom Cairney", "MID"), (28, "Saša Lukić", "MID"), (20, "Willian", "FWD"),
+               (17, "Raúl Jiménez", "FWD")],
+    "Leeds United": [(13, "Joel Robles", "GK"), (21, "Pascal Struijk", "DEF"), (25, "Rasmus Kristensen", "DEF"),
+                     (18, "Marc Roca", "MID"), (11, "Brenden Aaronson", "MID"), (29, "Willy Gnonto", "FWD"),
+                     (24, "Georginio Rutter", "FWD")],
+    "Leicester City": [(30, "Mads Hermansen", "GK"), (23, "Jannik Vestergaard", "DEF"), (18, "James Justin", "DEF"),
+                       (28, "Harry Winks", "MID"), (26, "Dennis Praet", "MID"), (17, "Stephy Mavididi", "FWD"),
+                       (20, "Patson Daka", "FWD")],
+    "Liverpool": [(62, "Caoimhín Kelleher", "GK"), (2, "Joe Gomez", "DEF"), (21, "Kostas Tsimikas", "DEF"),
+                  (17, "Curtis Jones", "MID"), (19, "Dominik Szoboszlai", "MID"), (18, "Cody Gakpo", "FWD"),
+                  (20, "Diogo Jota", "FWD")],
+    "Manchester City": [(18, "Stefan Ortega", "GK"), (6, "Nathan Aké", "DEF"), (24, "Joško Gvardiol", "DEF"),
+                        (27, "Matheus Nunes", "MID"), (82, "Rico Lewis", "MID"), (11, "Jack Grealish", "FWD"),
+                        (19, "Julián Álvarez", "FWD")],
+    "Manchester United": [(22, "Altay Bayındır", "GK"), (19, "Raphaël Varane", "DEF"), (23, "Victor Lindelöf", "DEF"),
+                          (18, "Casemiro", "MID"), (27, "Mason Mount", "MID"), (17, "Alejandro Garnacho", "FWD"),
+                          (21, "Antony", "FWD")],
+    "Newcastle United": [(22, "Martin Dúbravka", "GK"), (16, "Jamaal Lascelles", "DEF"), (21, "Tino Livramento", "DEF"),
+                         (18, "Sandro Tonali", "MID"), (28, "Joe Willock", "MID"), (19, "Callum Wilson", "FWD"),
+                         (24, "Miguel Almirón", "FWD")],
+    "Nottingham Forest": [(33, "Odysseas Vlachodimos", "GK"), (40, "Murillo", "DEF"), (43, "Ola Aina", "DEF"),
+                          (28, "Danilo", "MID"), (26, "Ibrahim Sangaré", "MID"), (19, "Taiwo Awoniyi", "FWD"),
+                          (21, "Anthony Elanga", "FWD")],
+    "Southampton": [(13, "Alex McCarthy", "GK"), (25, "Jack Stephens", "DEF"), (21, "Taylor Harwood-Bellis", "DEF"),
+                    (24, "Flynn Downes", "MID"), (16, "Will Smallbone", "MID"), (23, "Samuel Edozie", "FWD"),
+                    (20, "Kamaldeen Sulemana", "FWD")],
+    "Tottenham": [(20, "Fraser Forster", "GK"), (33, "Ben Davies", "DEF"), (12, "Emerson Royal", "DEF"),
+                  (30, "Rodrigo Bentancur", "MID"), (18, "Giovani Lo Celso", "MID"), (16, "Timo Werner", "FWD"),
+                  (27, "Manor Solomon", "FWD")],
+    "West Ham": [(23, "Alphonse Areola", "GK"), (15, "Konstantinos Mavropanos", "DEF"), (25, "Vladimír Coufal", "DEF"),
+                 (24, "Mohammed Kudus", "MID"), (18, "Pablo Fornals", "MID"), (21, "Danny Ings", "FWD"),
+                 (11, "Maxwel Cornet", "FWD")],
+}
+
 # Status options
 _STATUS_FIT        = "✅ Fit"
 _STATUS_INJURED    = "🤕 Injured"
@@ -330,12 +396,16 @@ _STATUS_DOUBTFUL   = "⚠️ Doubtful"
 def _get_squad_data(team: str, seed: int) -> list[dict]:
     """Return player list with deterministic last-match stats and default availability."""
     rng = random.Random(seed)
-    players = TEAM_SQUADS.get(team, [])
+    starters = [dict(p, role="XI") for p in TEAM_SQUADS.get(team, [])]
+    bench = [{"no": n, "name": name, "pos": pos, "role": "Bench"}
+             for n, name, pos in TEAM_BENCH.get(team, [])]
     result = []
-    for p in players:
+    for p in starters + bench:
         pos = p["pos"]
-        # Realistic rating range per position
+        # Realistic rating range per position (substitutes slightly lower)
         base = {"GK": 6.5, "DEF": 6.5, "MID": 6.8, "FWD": 7.0}[pos]
+        if p["role"] == "Bench":
+            base -= 0.4
         rating = round(rng.uniform(base - 1.0, base + 2.0), 1)
         rating = min(10.0, max(4.0, rating))
         # Goals and assists more likely for FWD/MID
@@ -354,6 +424,7 @@ def _get_squad_data(team: str, seed: int) -> list[dict]:
             "goals":   goals,
             "assists": assists,
             "status":  status,
+            "role":    p["role"],
         })
     return result
 
@@ -841,6 +912,9 @@ def _render_coaches_tab(
 ) -> None:
     """Render the Coaches tactical scouting view."""
 
+    _render_lineup_changes(home_team, away_team)
+    st.divider()
+
     st.markdown("#### 🧑‍🏫 Tactical Scouting Panel")
 
     # ---- Rest advantage callout
@@ -1034,6 +1108,7 @@ TEAM_STYLE: dict[str, tuple[str, str]] = {
 ABSENCE_WIN_FACTOR = 0.92      # own win probability × 0.92 per missing player
 ABSENCE_OPP_FACTOR = 1.06      # opponent win probability × 1.06 per missing player
 ABSENCE_GOALS_FACTOR = 0.94    # own expected goals × 0.94 per missing player
+SUB_COVER_WEIGHT = 0.5         # a like-for-like substitute halves the impact of an absence
 
 
 def _team_style(team: str) -> tuple[str, str]:
@@ -1098,9 +1173,9 @@ def scoreline_odds(lam_home: float, lam_away: float) -> tuple[tuple[int, int], f
 
 
 def adjust_for_absences(
-    probs: tuple[float, float, float], home_out: int, away_out: int
+    probs: tuple[float, float, float], home_out: float, away_out: float
 ) -> tuple[float, float, float]:
-    """Shift the model's probabilities for unavailable players."""
+    """Shift the model's probabilities for missing starters (weighted, see plan_lineup)."""
     h, d, a = probs
     h *= ABSENCE_WIN_FACTOR ** home_out * ABSENCE_OPP_FACTOR ** away_out
     a *= ABSENCE_WIN_FACTOR ** away_out * ABSENCE_OPP_FACTOR ** home_out
@@ -1206,7 +1281,7 @@ def _render_outcome_bar(home_team: str, away_team: str, probs: tuple[float, floa
     )
 
 
-def _render_key_numbers(home_team: str, away_team: str, home_out: int, away_out: int) -> None:
+def _render_key_numbers(home_team: str, away_team: str, home_out: float, away_out: float) -> None:
     lam_h, lam_a = expected_goals(home_team, away_team)
     lam_h *= ABSENCE_GOALS_FACTOR ** home_out
     lam_a *= ABSENCE_GOALS_FACTOR ** away_out
@@ -1236,18 +1311,21 @@ def _render_key_numbers(home_team: str, away_team: str, home_out: int, away_out:
 def _render_overview(home_team: str, away_team: str) -> tuple[tuple[float, float, float], dict]:
     """Top-of-page summary. Returns the (absence-adjusted) probabilities and features."""
     model_probs, features = get_prediction(home_team, away_team)
-    home_out = len(_unavailable_players(home_team))
-    away_out = len(_unavailable_players(away_team))
+    home_plan, away_plan = plan_lineup(home_team), plan_lineup(away_team)
+    home_out, away_out = home_plan["penalty"], away_plan["penalty"]
     probs = adjust_for_absences(model_probs, home_out, away_out)
 
     _render_match_header(home_team, away_team, features)
     with st.container(border=True):
         _render_outcome_bar(home_team, away_team, probs)
-        if home_out or away_out:
-            st.caption(
-                f"Adjusted for unavailable players ({home_team}: {home_out}, {away_team}: {away_out}). "
-                "Change them in the Squad tab."
-            )
+        notes = [
+            _absence_summary(team, plan)
+            for team, plan in ((home_team, home_plan), (away_team, away_plan))
+            if plan["changes"]
+        ]
+        if notes:
+            st.caption("Adjusted for missing starters: " + " · ".join(notes)
+                       + ". Change them in the Squad tab.")
     _render_key_numbers(home_team, away_team, home_out, away_out)
 
     reasons = prediction_reasons(features, home_team, away_team)
@@ -1287,25 +1365,80 @@ def _unavailable_players(team: str) -> list[str]:
     return st.session_state[key]
 
 
-def _pitch_svg(team: str, players: list[dict], out: list[str]) -> str:
+def plan_lineup(team: str) -> dict:
+    """Work out the matchday XI: replace each missing starter with the best
+    available substitute in the same position.
+
+    Returns
+    -------
+    dict with
+      xi      : 11 player dicts in pitch order; a substitute has "sub_for" set,
+                an uncovered gap has "missing" set
+      changes : list of (player out, player in or None, position)
+      bench   : substitutes still on the bench and available
+      penalty : weighted number of missing starters (covered gaps count half)
+    """
+    out = set(_unavailable_players(team))
+    players = _squad(team)
+    starters = [p for p in players if p["role"] == "XI"]
+    available_bench = sorted(
+        (p for p in players if p["role"] == "Bench" and p["name"] not in out),
+        key=lambda p: p["rating"], reverse=True,
+    )
+
+    xi, changes, penalty = [], [], 0.0
+    for starter in starters:
+        if starter["name"] not in out:
+            xi.append(starter)
+            continue
+        cover = next((b for b in available_bench if b["pos"] == starter["pos"]), None)
+        if cover:
+            available_bench.remove(cover)
+            xi.append(dict(cover, sub_for=starter["name"]))
+            changes.append((starter["name"], cover["name"], starter["pos"]))
+            penalty += SUB_COVER_WEIGHT
+        else:
+            xi.append(dict(starter, missing=True))
+            changes.append((starter["name"], None, starter["pos"]))
+            penalty += 1.0
+    return {"xi": xi, "changes": changes, "bench": available_bench, "penalty": penalty}
+
+
+def _absence_summary(team: str, plan: dict) -> str:
+    covered = sum(1 for _, sub, _ in plan["changes"] if sub)
+    text = f"{team} {len(plan['changes'])} out"
+    if covered:
+        text += f" ({covered} covered from the bench)"
+    return text
+
+
+def _pitch_svg(team: str, xi: list[dict]) -> str:
     _, colour = _team_style(team)
     lines = "#8fc79a"
     dots = ""
-    for (x, y), p in zip(_PITCH_SPOTS, players):
-        is_out = p["name"] in out
-        fill = "#8c959f" if is_out else colour   # grey = unavailable (some kits are red)
+    for (x, y), p in zip(_PITCH_SPOTS, xi):
         surname = p["name"].split()[-1]
-        dash = " stroke-dasharray='4 3'" if is_out else ""
-        mark = " ✕" if is_out else ""
+        if p.get("missing"):        # nobody to cover: grey, dashed
+            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='#8c959f' stroke='#ffffff' "
+                      f"stroke-width='2' stroke-dasharray='4 3'/>")
+            num_fill, label = "#ffffff", f"{surname} ✕"
+        elif p.get("sub_for"):      # substitute: white shirt with club-colour ring
+            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='#ffffff' stroke='{colour}' "
+                      f"stroke-width='3'/>")
+            num_fill, label = colour, f"↑ {surname}"
+        else:
+            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='{colour}' stroke='#ffffff' "
+                      f"stroke-width='2'/>")
+            num_fill, label = "#ffffff", surname
         dots += (
-            f"<circle cx='{x}' cy='{y}' r='15' fill='{fill}' stroke='#ffffff' stroke-width='2'{dash}/>"
-            f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-size='11' font-weight='700' "
-            f"fill='#ffffff'>{p['no']}</text>"
+            circle
+            + f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-size='11' font-weight='700' "
+            f"fill='{num_fill}'>{p['no']}</text>"
             f"<text x='{x}' y='{y + 29}' text-anchor='middle' font-size='10.5' fill='#0d3b17' "
-            f"font-weight='600'>{surname}{mark}</text>"
+            f"font-weight='600'>{label}</text>"
         )
     return (
-        f"<svg viewBox='0 0 440 262' width='100%' role='img' aria-label='{team} line-up on a pitch'>"
+        f"<svg viewBox='0 0 440 262' width='100%' role='img' aria-label='{team} matchday line-up on a pitch'>"
         f"<rect x='1' y='1' width='438' height='260' rx='8' fill='#d9f0dc' stroke='{lines}'/>"
         f"<line x1='290' y1='1' x2='290' y2='261' stroke='{lines}'/>"
         f"<circle cx='290' cy='131' r='32' fill='none' stroke='{lines}'/>"
@@ -1315,52 +1448,119 @@ def _pitch_svg(team: str, players: list[dict], out: list[str]) -> str:
     )
 
 
-def _render_squad_tab(home_team: str, away_team: str) -> None:
-    """Render line-ups on a pitch, with controls to mark players unavailable."""
-    st.caption(
-        "Mark players as unavailable and the prediction at the top updates. "
-        "Ratings and the starting injury list are simulated for demonstration."
-    )
-    pos_order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+def _bench_strip(team: str, plan: dict, out: list[str]) -> str:
+    """Row of substitute chips: starting, available or unavailable."""
+    _, colour = _team_style(team)
+    used = {sub for _, sub, _ in plan["changes"] if sub}
+    chips = ""
+    for p in (p for p in _squad(team) if p["role"] == "Bench"):
+        if p["name"] in used:
+            style = f"background:{colour}; color:#fff; border:1px solid {colour};"
+            note = " · starting"
+        elif p["name"] in out:
+            style = ("background:#f0f1f3; color:#8c959f; border:1px dashed #b3b9c0; "
+                     "text-decoration:line-through;")
+            note = ""
+        else:
+            style = "background:#fff; color:#1f2328; border:1px solid #d0d7de;"
+            note = ""
+        chips += (
+            f"<span style='display:inline-block; {style} border-radius:14px; padding:3px 10px; "
+            f"margin:3px 4px 3px 0; font-size:0.78rem;'>{p['no']} {p['name'].split()[-1]} "
+            f"<span style='opacity:0.75;'>{p['pos']}{note}</span></span>"
+        )
+    return f"<div style='margin:6px 0 4px;'><b style='font-size:0.85rem;'>Bench</b><br>{chips}</div>"
 
-    for col, team, venue in zip(st.columns(2), (home_team, away_team), ("🏠 Home", "✈️ Away")):
+
+def _render_lineup_changes(home_team: str, away_team: str) -> None:
+    """Coach view: who comes in for whom, and how much cover is left."""
+    st.markdown("#### 🔁 Line-up changes")
+    for col, team, icon in zip(st.columns(2), (home_team, away_team), ("🏠", "✈️")):
+        plan = plan_lineup(team)
         with col, st.container(border=True):
-            players = sorted(_squad(team), key=lambda p: pos_order[p["pos"]])
+            st.markdown(f"**{icon} {team}**")
+            if not plan["changes"]:
+                st.markdown("✅ Full-strength XI available.")
+            for player_out, player_in, pos in plan["changes"]:
+                if player_in:
+                    st.markdown(f"🔁 **{player_in}** in for {player_out} ({pos})")
+                else:
+                    st.markdown(f"⚠️ No {pos} on the bench to replace **{player_out}**")
+            left = Counter(p["pos"] for p in plan["bench"])
+            st.caption("Bench cover left: " + ", ".join(
+                f"{left.get(pos, 0)} {pos}" for pos in ("GK", "DEF", "MID", "FWD")))
+
+
+def _render_squad_tab(home_team: str, away_team: str) -> None:
+    """Render matchday line-ups on a pitch, the bench, and availability controls."""
+    st.caption(
+        "Mark any player, starter or substitute, as unavailable. Missing starters are "
+        "replaced by the best substitute in the same position (↑ on the pitch), and the "
+        "prediction at the top updates. Ratings and the starting injury list are simulated."
+    )
+
+    teams = ((home_team, "🏠 Home"), (away_team, "✈️ Away"))
+    for col, (team, venue) in zip(st.columns(2), teams):
+        with col, st.container(border=True):
             _unavailable_players(team)  # make sure the default list exists
             out = st.multiselect(
                 f"{venue} · {team} — unavailable",
-                [p["name"] for p in players],
+                [p["name"] for p in _squad(team)],
                 key=f"out_{team}",
                 placeholder="Everyone available",
             )
-            st.markdown(_pitch_svg(team, players, out), unsafe_allow_html=True)
+            plan = plan_lineup(team)
+            st.markdown(_pitch_svg(team, plan["xi"]), unsafe_allow_html=True)
+            st.markdown(_bench_strip(team, plan, out), unsafe_allow_html=True)
+            uncovered = sorted(starter for starter, sub, _ in plan["changes"] if not sub)
+            if uncovered:
+                st.warning("No like-for-like cover for: " + ", ".join(uncovered))
 
-            table = pd.DataFrame([
-                {
-                    "#": p["no"],
-                    "Player": p["name"],
-                    "Pos": p["pos"],
-                    "Rating": p["rating"],
-                    "G": p["goals"],
-                    "A": p["assists"],
-                    "Status": (
-                        "❌ Out" if p["name"] in out
-                        else _STATUS_DOUBTFUL if p["status"] == _STATUS_DOUBTFUL
-                        else _STATUS_FIT
-                    ),
-                }
-                for p in players
-            ])
-            st.dataframe(
-                table,
-                hide_index=True,
-                width="stretch",
-                column_config={
-                    "Rating": st.column_config.ProgressColumn(
-                        "Rating", min_value=4.0, max_value=10.0, format="%.1f"
-                    ),
-                },
-            )
+    # Full squad lists need the whole page width to stay readable
+    for team, venue in teams:
+        with st.expander(f"📋 {venue} · {team} — full squad (11 starters + 7 subs)"):
+            _render_squad_table(team)
+
+
+def _render_squad_table(team: str) -> None:
+    out = set(_unavailable_players(team))
+    plan = plan_lineup(team)
+    starts_for = {sub: starter for starter, sub, _ in plan["changes"] if sub}
+
+    def _status(p: dict) -> str:
+        if p["name"] in out:
+            return "❌ Out"
+        if p["name"] in starts_for:
+            return f"🔁 Starts for {starts_for[p['name']]}"
+        if p["status"] == _STATUS_DOUBTFUL:
+            return _STATUS_DOUBTFUL
+        return _STATUS_FIT
+
+    players = _squad(team)
+    table = pd.DataFrame([
+        {
+            "#": p["no"],
+            "Player": p["name"],
+            "Pos": p["pos"],
+            "Role": "Starter" if p["role"] == "XI" else "Sub",
+            "Rating": p["rating"],
+            "Goals": p["goals"],
+            "Assists": p["assists"],
+            "Next match": _status(p),
+        }
+        for p in players
+    ])
+    st.dataframe(
+        table,
+        hide_index=True,
+        width="stretch",
+        height=35 * (len(table) + 1) + 3,
+        column_config={
+            "Rating": st.column_config.ProgressColumn(
+                "Last-match rating", min_value=4.0, max_value=10.0, format="%.1f"
+            ),
+        },
+    )
 
 
 # ---------------------------------------------------------------------------
