@@ -24,6 +24,7 @@ Outputs:
     Console: validation metrics, grid-search results, final classification report
 """
 
+import json
 import pathlib
 import sys
 
@@ -183,6 +184,14 @@ def main() -> None:
     home_pick_acc = float((y_holdout == "H").mean())
     print(f"\n  Hold-out accuracy (final model) : {ho_acc:.4f}  ({ho_acc:.1%})")
     print(f"  Baseline: always pick home win   : {home_pick_acc:.4f}  ({home_pick_acc:.1%})")
+
+    # Saved so the web app can show how reliable the model is
+    metrics = {
+        "holdout_accuracy": round(float(ho_acc), 4),
+        "home_pick_baseline": round(home_pick_acc, 4),
+        "holdout_matches": int(len(y_holdout)),
+    }
+    (MODELS_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
 
     # ------------------------------------------------------------------
     # 6. Classification report

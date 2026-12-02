@@ -554,24 +554,6 @@ def predict(home_team: str, away_team: str, df: pd.DataFrame) -> tuple[float, fl
 # UI helpers — shared
 # ---------------------------------------------------------------------------
 
-def _prob_bar(label: str, prob: float, is_predicted: bool, colour: str) -> str:
-    """Render a labelled probability progress bar."""
-    weight = "700" if is_predicted else "400"
-    trophy = "🏆 " if is_predicted else ""
-    bg = colour if is_predicted else "#adb5bd"
-    return (
-        f"<div style='margin-bottom:12px;'>"
-        f"<span style='font-weight:{weight}; font-size:0.95rem;'>{trophy}{label}</span>"
-        f"<div style='background:#e9ecef; border-radius:6px; height:16px; margin:4px 0;'>"
-        f"<div style='background:{bg}; width:{prob*100:.1f}%; height:16px; "
-        f"border-radius:6px; transition:width 0.4s;'></div>"
-        f"</div>"
-        f"<span style='font-size:1.4rem; font-weight:{weight}; color:{bg};'>"
-        f"{prob:.1%}</span>"
-        f"</div>"
-    )
-
-
 def _form_badge(result: str) -> str:
     """Return a coloured badge for a single W/D/L result."""
     cfg = {
@@ -637,54 +619,7 @@ def _render_fans_tab(
     predicted: str,
     features: dict,
 ) -> None:
-    """Render the Football Fans view."""
-
-    # ---- Confidence meter (big headline)
-    winner_label = {
-        "H": f"🏠 {home_team} wins",
-        "D": "🤝 Draw",
-        "A": f"✈️ {away_team} wins",
-    }[predicted]
-    conf = max(prob_h, prob_d, prob_a)
-
-    if conf >= 0.55:
-        conf_text, conf_colour = "High confidence", "#198754"
-    elif conf >= 0.40:
-        conf_text, conf_colour = "Moderate confidence", "#fd7e14"
-    else:
-        conf_text, conf_colour = "Too close to call", "#dc3545"
-
-    st.markdown(
-        f"<div style='text-align:center; padding:20px; background:#f7f8fa; "
-        f"border-radius:12px; border:1px solid #e5e7eb; margin-bottom:20px;'>"
-        f"<div style='font-size:2rem; font-weight:800;'>{winner_label}</div>"
-        f"<div style='font-size:1.1rem; color:{conf_colour}; font-weight:600; margin-top:6px;'>"
-        f"{conf:.1%} — {conf_text}"
-        f"</div>"
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-
-    # ---- Probability bars
-    st.markdown("#### Match Outcome Probabilities")
-    c1, c2, c3 = st.columns(3)
-    with c1:
-        st.markdown(
-            _prob_bar(f"🏠 {home_team}", prob_h, predicted == "H", "#1a7f4b"),
-            unsafe_allow_html=True,
-        )
-    with c2:
-        st.markdown(
-            _prob_bar("Draw", prob_d, predicted == "D", "#6c757d"),
-            unsafe_allow_html=True,
-        )
-    with c3:
-        st.markdown(
-            _prob_bar(f"✈️ {away_team}", prob_a, predicted == "A", "#1565c0"),
-            unsafe_allow_html=True,
-        )
-
-    st.divider()
+    """Render the form and quick-stats view (the headline prediction is shown above the tabs)."""
 
     # ---- Last 5 form strip
     st.markdown("#### Recent Form (Last 5 Matches)")
@@ -828,7 +763,7 @@ def _render_analysts_tab(
         })
         st.dataframe(
             probs_df[["Outcome", "Percentage"]].set_index("Outcome"),
-            use_container_width=True,
+            width="stretch",
         )
     with pa_col2:
         margin = max(prob_h, prob_d, prob_a) - sorted([prob_h, prob_d, prob_a])[-2]
@@ -862,7 +797,7 @@ def _render_analysts_tab(
             for i, (s, c) in enumerate(trend)
         ]
         t_df = pd.DataFrame(rows_t).set_index("Match")
-        st.dataframe(t_df, use_container_width=True)
+        st.dataframe(t_df, width="stretch")
         avg_scored = np.mean([s for s, _ in trend])
         avg_conc = np.mean([c for _, c in trend])
         st.caption(f"Avg scored: **{avg_scored:.2f}** | Avg conceded: **{avg_conc:.2f}**")
@@ -950,11 +885,6 @@ def _render_coaches_tab(
         )
         rest = features.get("home_rest_days" if is_home else "away_rest_days", np.nan)
 
-        st.markdown(
-            f"<div style='border:1px solid #e5e7eb; border-radius:10px; padding:16px; "
-            f"border-top:4px solid {colour};'>",
-            unsafe_allow_html=True,
-        )
         st.markdown(f"**{icon} {team_name}** ({venue_label})")
 
         # Form strip
@@ -992,12 +922,12 @@ def _render_coaches_tab(
         rest_str = f"{rest:.0f} days" if not np.isnan(rest) else "N/A"
         st.markdown(f"*Rest days:* **{rest_str}**")
 
-        st.markdown("</div>", unsafe_allow_html=True)
-
     with sc1:
-        _scout_section(home_team, is_home=True)
+        with st.container(border=True):
+            _scout_section(home_team, is_home=True)
     with sc2:
-        _scout_section(away_team, is_home=False)
+        with st.container(border=True):
+            _scout_section(away_team, is_home=False)
 
     st.divider()
 
@@ -1047,7 +977,7 @@ def _render_coaches_tab(
                 "Winner": winner,
             })
         h2h_df = pd.DataFrame(h2h_df_rows)
-        st.dataframe(h2h_df.set_index("Date"), use_container_width=True)
+        st.dataframe(h2h_df.set_index("Date"), width="stretch")
 
     st.divider()
 
@@ -1072,116 +1002,376 @@ def _render_coaches_tab(
 
 
 # ---------------------------------------------------------------------------
+# Match overview — header, outcome bar, scoreline, reasons
+# ---------------------------------------------------------------------------
+
+# Club colours (primary) and short codes used in the match header and pitch
+TEAM_STYLE: dict[str, tuple[str, str]] = {
+    "Arsenal": ("ARS", "#db0007"),
+    "Aston Villa": ("AVL", "#670e36"),
+    "Bournemouth": ("BOU", "#b50e12"),
+    "Brentford": ("BRE", "#c8102e"),
+    "Brighton": ("BHA", "#0057b8"),
+    "Burnley": ("BUR", "#6c1d45"),
+    "Chelsea": ("CHE", "#034694"),
+    "Crystal Palace": ("CRY", "#1b458f"),
+    "Everton": ("EVE", "#003399"),
+    "Fulham": ("FUL", "#2b2b2b"),
+    "Leeds United": ("LEE", "#1d428a"),
+    "Leicester City": ("LEI", "#003090"),
+    "Liverpool": ("LIV", "#c8102e"),
+    "Manchester City": ("MCI", "#6cabdd"),
+    "Manchester United": ("MUN", "#da291c"),
+    "Newcastle United": ("NEW", "#241f20"),
+    "Nottingham Forest": ("NFO", "#dd0000"),
+    "Southampton": ("SOU", "#d71920"),
+    "Tottenham": ("TOT", "#132257"),
+    "West Ham": ("WHU", "#7a263a"),
+}
+
+# How much each unavailable starter weakens a team. This is a simple rule of
+# thumb applied on top of the trained model, which has no player data.
+ABSENCE_WIN_FACTOR = 0.92      # own win probability × 0.92 per missing player
+ABSENCE_OPP_FACTOR = 1.06      # opponent win probability × 1.06 per missing player
+ABSENCE_GOALS_FACTOR = 0.94    # own expected goals × 0.94 per missing player
+
+
+def _team_style(team: str) -> tuple[str, str]:
+    return TEAM_STYLE.get(team, (team[:3].upper(), "#57606a"))
+
+
+@st.cache_data(show_spinner=False)
+def load_metrics() -> dict:
+    """Hold-out accuracy saved by src/train_model.py (empty if not trained yet)."""
+    path = MODELS_DIR / "metrics.json"
+    if not path.exists():
+        return {}
+    import json
+    return json.loads(path.read_text())
+
+
+@st.cache_data(show_spinner="Running prediction...")
+def get_prediction(home_team: str, away_team: str) -> tuple[tuple[float, float, float], dict]:
+    """Model probabilities and pre-match features for a fixture (cached per pair)."""
+    df = load_match_data()
+    probs = predict(home_team, away_team, df)
+    reference_date = df["Date"].max() + pd.Timedelta(days=7)
+    features = _compute_inference_features(df, home_team, away_team, reference_date)
+    return probs, features
+
+
+@st.cache_data(show_spinner=False)
+def expected_goals(home_team: str, away_team: str) -> tuple[float, float]:
+    """Expected goals for each side from attack/defence strength over the last 38 games."""
+    df = load_match_data()
+    recent = df[df["Season"] == df["Season"].max()]
+    league_home = recent["FTHG"].mean()
+    league_away = recent["FTAG"].mean()
+    league_avg = (league_home + league_away) / 2
+
+    def _strength(team: str) -> tuple[float, float]:
+        games = df[(df["HomeTeam"] == team) | (df["AwayTeam"] == team)].tail(38)
+        scored = np.where(games["HomeTeam"] == team, games["FTHG"], games["FTAG"]).mean()
+        conceded = np.where(games["HomeTeam"] == team, games["FTAG"], games["FTHG"]).mean()
+        return scored / league_avg, conceded / league_avg
+
+    h_att, h_def = _strength(home_team)
+    a_att, a_def = _strength(away_team)
+    return float(h_att * a_def * league_home), float(a_att * h_def * league_away)
+
+
+def _poisson(k: int, lam: float) -> float:
+    return float(np.exp(-lam) * lam ** k / np.prod(range(1, k + 1)))
+
+
+def scoreline_odds(lam_home: float, lam_away: float) -> tuple[tuple[int, int], float, float]:
+    """Most likely scoreline, its probability, and the chance of 3+ goals."""
+    best, best_p, under = (0, 0), 0.0, 0.0
+    for h in range(8):
+        for a in range(8):
+            p = _poisson(h, lam_home) * _poisson(a, lam_away)
+            if p > best_p:
+                best, best_p = (h, a), p
+            if h + a <= 2:
+                under += p
+    return best, best_p, 1 - under
+
+
+def adjust_for_absences(
+    probs: tuple[float, float, float], home_out: int, away_out: int
+) -> tuple[float, float, float]:
+    """Shift the model's probabilities for unavailable players."""
+    h, d, a = probs
+    h *= ABSENCE_WIN_FACTOR ** home_out * ABSENCE_OPP_FACTOR ** away_out
+    a *= ABSENCE_WIN_FACTOR ** away_out * ABSENCE_OPP_FACTOR ** home_out
+    total = h + d + a
+    return h / total, d / total, a / total
+
+
+def prediction_reasons(features: dict, home_team: str, away_team: str) -> list[str]:
+    """Plain-language reasons behind the prediction, strongest first."""
+    reasons: list[tuple[float, str]] = []
+
+    elo = features.get("elo_diff", np.nan)
+    if not np.isnan(elo):
+        stronger = home_team if elo >= 0 else away_team
+        reasons.append((abs(elo) / 40, f"📈 **{stronger}** rate higher overall "
+                        f"(Elo gap of {abs(elo):.0f} points, including home advantage)"))
+
+    hf, af = features.get("home_form", np.nan), features.get("away_form", np.nan)
+    if not (np.isnan(hf) or np.isnan(af)) and hf != af:
+        better = home_team if hf > af else away_team
+        reasons.append((abs(hf - af) / 3, f"🔥 **{better}** in better form: "
+                        f"{max(hf, af):.0f} pts from the last 5 vs {min(hf, af):.0f}"))
+
+    hppg, appg = features.get("home_ppg_long", np.nan), features.get("away_ppg_long", np.nan)
+    if not (np.isnan(hppg) or np.isnan(appg)) and abs(hppg - appg) >= 0.15:
+        better = home_team if hppg > appg else away_team
+        reasons.append((abs(hppg - appg) * 4, f"📅 **{better}** have earned more over the last 38 games "
+                        f"({max(hppg, appg):.2f} vs {min(hppg, appg):.2f} points per game)"))
+
+    records = features.get("h2h_records", [])
+    if len(records) >= 3:
+        hw = features.get("h2h_home_wins", 0) or 0
+        aw = 1 - hw - (features.get("h2h_draws", 0) or 0)
+        n = len(records)
+        if abs(hw - aw) >= 0.2:
+            leader, wins = (home_team, hw) if hw > aw else (away_team, aw)
+            reasons.append((abs(hw - aw) * 3, f"⚔️ **{leader}** won {round(wins * n)} of the last {n} meetings"))
+
+    reasons.sort(key=lambda r: r[0], reverse=True)
+    return [text for _, text in reasons[:3]]
+
+
+def _render_match_header(home_team: str, away_team: str, features: dict) -> None:
+    def _side(team: str, venue: str, last5: list[str]) -> str:
+        code, colour = _team_style(team)
+        return (
+            f"<div style='text-align:center; flex:1;'>"
+            f"<div style='width:56px; height:56px; border-radius:50%; background:{colour}; color:#fff; "
+            f"margin:0 auto 8px; display:flex; align-items:center; justify-content:center; "
+            f"font-weight:700; letter-spacing:0.5px;'>{code}</div>"
+            f"<div style='font-size:1.15rem; font-weight:700;'>{team}</div>"
+            f"<div style='font-size:0.8rem; color:#57606a; margin:2px 0 6px;'>{venue}</div>"
+            f"<div>{_form_strip(last5)}</div>"
+            f"</div>"
+        )
+
+    st.markdown(
+        "<div style='display:flex; align-items:center; gap:12px; padding:18px 12px; "
+        "border:1px solid #e5e7eb; border-radius:12px; background:#ffffff; margin-bottom:16px;'>"
+        + _side(home_team, "Home", features.get("home_last5", []))
+        + "<div style='font-size:0.9rem; color:#8c959f; font-weight:600;'>VS</div>"
+        + _side(away_team, "Away", features.get("away_last5", []))
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _render_outcome_bar(home_team: str, away_team: str, probs: tuple[float, float, float]) -> None:
+    prob_h, prob_d, prob_a = probs
+    outcomes = [
+        (f"{home_team} win", prob_h, _team_style(home_team)[1]),
+        ("Draw", prob_d, "#8c959f"),
+        (f"{away_team} win", prob_a, _team_style(away_team)[1]),
+    ]
+    label, conf, _ = max(outcomes, key=lambda o: o[1])
+    if conf >= 0.55:
+        conf_text, conf_colour = "High confidence", "#198754"
+    elif conf >= 0.40:
+        conf_text, conf_colour = "Moderate confidence", "#bf6a02"
+    else:
+        conf_text, conf_colour = "Too close to call", "#cf222e"
+
+    segments = "".join(
+        f"<div style='width:{p * 100:.1f}%; background:{c}; color:#fff; height:38px; "
+        f"display:flex; align-items:center; justify-content:center; font-size:0.85rem; "
+        f"font-weight:600; white-space:nowrap; overflow:hidden;'>{p:.0%}</div>"
+        for _, p, c in outcomes
+    )
+    legend = "".join(
+        f"<span style='margin-right:16px; font-size:0.82rem; color:#57606a;'>"
+        f"<span style='display:inline-block; width:10px; height:10px; border-radius:2px; "
+        f"background:{c}; margin-right:5px;'></span>{name}</span>"
+        for name, _, c in outcomes
+    )
+    st.markdown(
+        f"<div style='display:flex; justify-content:space-between; align-items:baseline; "
+        f"flex-wrap:wrap; gap:4px; margin-bottom:8px;'>"
+        f"<span style='font-size:1.5rem; font-weight:800;'>{label}</span>"
+        f"<span style='color:{conf_colour}; font-weight:600;'>{conf:.0%} · {conf_text}</span></div>"
+        f"<div style='display:flex; border-radius:8px; overflow:hidden;'>{segments}</div>"
+        f"<div style='margin-top:8px;'>{legend}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def _render_key_numbers(home_team: str, away_team: str, home_out: int, away_out: int) -> None:
+    lam_h, lam_a = expected_goals(home_team, away_team)
+    lam_h *= ABSENCE_GOALS_FACTOR ** home_out
+    lam_a *= ABSENCE_GOALS_FACTOR ** away_out
+    (sh, sa), score_p, over = scoreline_odds(lam_h, lam_a)
+    metrics = load_metrics()
+
+    c1, c2, c3 = st.columns(3)
+    with c1, st.container(border=True):
+        st.metric("Most likely score", f"{sh}–{sa}")
+        st.caption(f"{score_p:.0%} chance · expected goals {lam_h:.1f}–{lam_a:.1f}")
+    with c2, st.container(border=True):
+        st.metric("Over 2.5 goals", f"{over:.0%}")
+        st.caption("Chance of 3 or more goals in the match")
+    with c3, st.container(border=True):
+        if metrics:
+            acc, base = metrics["holdout_accuracy"], metrics["home_pick_baseline"]
+            gap = round((acc - base) * 100)
+            st.metric("Model accuracy", f"{acc:.0%}",
+                      f"{gap:+d} pts vs home-pick" if gap else None)
+            st.caption(f"On {metrics['holdout_matches']} unseen matches · always picking "
+                       f"home wins scores {base:.0%}")
+        else:
+            st.metric("Model accuracy", "—")
+            st.caption("Run src/train_model.py to measure it")
+
+
+def _render_overview(home_team: str, away_team: str) -> tuple[tuple[float, float, float], dict]:
+    """Top-of-page summary. Returns the (absence-adjusted) probabilities and features."""
+    model_probs, features = get_prediction(home_team, away_team)
+    home_out = len(_unavailable_players(home_team))
+    away_out = len(_unavailable_players(away_team))
+    probs = adjust_for_absences(model_probs, home_out, away_out)
+
+    _render_match_header(home_team, away_team, features)
+    with st.container(border=True):
+        _render_outcome_bar(home_team, away_team, probs)
+        if home_out or away_out:
+            st.caption(
+                f"Adjusted for unavailable players ({home_team}: {home_out}, {away_team}: {away_out}). "
+                "Change them in the Squad tab."
+            )
+    _render_key_numbers(home_team, away_team, home_out, away_out)
+
+    reasons = prediction_reasons(features, home_team, away_team)
+    if reasons:
+        with st.container(border=True):
+            st.markdown("**Why this prediction**")
+            for reason in reasons:
+                st.markdown(reason)
+    return probs, features
+
+
+# ---------------------------------------------------------------------------
 # Tab 4 — Squad & Player Availability
 # ---------------------------------------------------------------------------
 
-def _render_squad_tab(home_team: str, away_team: str) -> None:
-    """Render the Squad & Player Availability view for both teams."""
+# Pitch positions for a 4-3-3, in squad order (GK, 4 DEF, 3 MID, 3 FWD)
+_PITCH_SPOTS = [
+    (40, 130),
+    (120, 40), (120, 100), (120, 160), (120, 220),
+    (230, 65), (230, 130), (230, 195),
+    (340, 50), (365, 130), (340, 210),
+]
 
-    sq1, sq2 = st.columns(2)
 
-    def _render_team_squad(team: str, is_home: bool) -> None:
-        icon = "🏠" if is_home else "✈️"
-        colour = "#1a7f4b" if is_home else "#1565c0"
-        seed = sum(ord(c) for c in team)   # deterministic per team name
-        players = _get_squad_data(team, seed)
+def _squad(team: str) -> list[dict]:
+    return _get_squad_data(team, seed=sum(ord(c) for c in team))
 
-        st.markdown(
-            f"<div style='border-top:4px solid {colour}; border-radius:4px; "
-            f"padding:4px 0 12px 0; margin-bottom:8px;'>"
-            f"<span style='font-size:1.1rem; font-weight:700;'>{icon} {team}</span>"
-            f"</div>",
-            unsafe_allow_html=True,
+
+def _unavailable_players(team: str) -> list[str]:
+    """Players marked out for the next match (starts from the simulated injury list)."""
+    key = f"out_{team}"
+    if key not in st.session_state:
+        st.session_state[key] = [
+            p["name"] for p in _squad(team)
+            if p["status"] in (_STATUS_INJURED, _STATUS_SUSPENDED)
+        ]
+    return st.session_state[key]
+
+
+def _pitch_svg(team: str, players: list[dict], out: list[str]) -> str:
+    _, colour = _team_style(team)
+    lines = "#8fc79a"
+    dots = ""
+    for (x, y), p in zip(_PITCH_SPOTS, players):
+        is_out = p["name"] in out
+        fill = "#8c959f" if is_out else colour   # grey = unavailable (some kits are red)
+        surname = p["name"].split()[-1]
+        dash = " stroke-dasharray='4 3'" if is_out else ""
+        mark = " ✕" if is_out else ""
+        dots += (
+            f"<circle cx='{x}' cy='{y}' r='15' fill='{fill}' stroke='#ffffff' stroke-width='2'{dash}/>"
+            f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-size='11' font-weight='700' "
+            f"fill='#ffffff'>{p['no']}</text>"
+            f"<text x='{x}' y='{y + 29}' text-anchor='middle' font-size='10.5' fill='#0d3b17' "
+            f"font-weight='600'>{surname}{mark}</text>"
         )
-
-        # Summary counts
-        fit_count      = sum(1 for p in players if p["status"] == _STATUS_FIT)
-        injured_count  = sum(1 for p in players if p["status"] == _STATUS_INJURED)
-        susp_count     = sum(1 for p in players if p["status"] == _STATUS_SUSPENDED)
-        doubt_count    = sum(1 for p in players if p["status"] == _STATUS_DOUBTFUL)
-
-        s1, s2, s3, s4 = st.columns(4)
-        s1.metric("✅ Fit",        fit_count)
-        s2.metric("🤕 Injured",   injured_count)
-        s3.metric("🟥 Suspended", susp_count)
-        s4.metric("⚠️ Doubtful",  doubt_count)
-
-        st.markdown("")
-
-        # Build player table HTML
-        pos_order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
-        sorted_players = sorted(players, key=lambda p: pos_order.get(p["pos"], 9))
-
-        def _rating_colour(r: float) -> str:
-            if r >= 8.0:   return "#198754"
-            if r >= 6.5:   return "#fd7e14"
-            return "#dc3545"
-
-        def _status_colour(s: str) -> str:
-            return {
-                _STATUS_FIT:       "#198754",
-                _STATUS_INJURED:   "#dc3545",
-                _STATUS_SUSPENDED: "#c0392b",
-                _STATUS_DOUBTFUL:  "#fd7e14",
-            }.get(s, "#6c757d")
-
-        rows_html = ""
-        for p in sorted_players:
-            rc = _rating_colour(p["rating"])
-            sc = _status_colour(p["status"])
-            goals_str   = f"{p['goals']}⚽" if p["goals"] > 0 else "—"
-            assists_str = f"{p['assists']}🎯" if p["assists"] > 0 else "—"
-            rows_html += (
-                f"<tr style='border-bottom:1px solid #f0f0f0;'>"
-                f"<td style='padding:6px 8px; color:#57606a; font-size:0.8rem;'>{p['no']}</td>"
-                f"<td style='padding:6px 8px; font-weight:600;'>{p['name']}</td>"
-                f"<td style='padding:6px 8px; color:#57606a; font-size:0.8rem;'>{p['pos']}</td>"
-                f"<td style='padding:6px 8px; font-weight:700; color:{rc};'>{p['rating']}</td>"
-                f"<td style='padding:6px 8px; text-align:center;'>{goals_str}</td>"
-                f"<td style='padding:6px 8px; text-align:center;'>{assists_str}</td>"
-                f"<td style='padding:6px 8px; font-size:0.82rem; color:{sc}; font-weight:600;'>{p['status']}</td>"
-                f"</tr>"
-            )
-
-        table_html = (
-            "<table style='width:100%; border-collapse:collapse; font-size:0.88rem;'>"
-            "<thead><tr style='background:#f7f8fa;'>"
-            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>#</th>"
-            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Player</th>"
-            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Pos</th>"
-            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Rating</th>"
-            "<th style='padding:6px 8px; text-align:center; color:#57606a; font-weight:600;'>Goals</th>"
-            "<th style='padding:6px 8px; text-align:center; color:#57606a; font-weight:600;'>Assists</th>"
-            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Next Match</th>"
-            "</tr></thead>"
-            f"<tbody>{rows_html}</tbody>"
-            "</table>"
-        )
-        st.markdown(table_html, unsafe_allow_html=True)
-
-        # Unavailable players callout
-        unavail = [p for p in players if p["status"] != _STATUS_FIT]
-        if unavail:
-            st.markdown("")
-            names = ", ".join(f"**{p['name']}** ({p['status']})" for p in unavail)
-            st.warning(f"⚠️ Unavailable for next match: {names}")
-        else:
-            st.success("All players fit and available for the next match.")
-
-    with sq1:
-        _render_team_squad(home_team, is_home=True)
-    with sq2:
-        _render_team_squad(away_team, is_home=False)
-
-    st.caption(
-        "⚠️ Player ratings and availability shown here are simulated for demonstration purposes. "
-        "In a production system these would be pulled from a live football data API."
+    return (
+        f"<svg viewBox='0 0 440 262' width='100%' role='img' aria-label='{team} line-up on a pitch'>"
+        f"<rect x='1' y='1' width='438' height='260' rx='8' fill='#d9f0dc' stroke='{lines}'/>"
+        f"<line x1='290' y1='1' x2='290' y2='261' stroke='{lines}'/>"
+        f"<circle cx='290' cy='131' r='32' fill='none' stroke='{lines}'/>"
+        f"<rect x='1' y='76' width='60' height='110' fill='none' stroke='{lines}'/>"
+        f"<rect x='1' y='106' width='22' height='50' fill='none' stroke='{lines}'/>"
+        f"{dots}</svg>"
     )
+
+
+def _render_squad_tab(home_team: str, away_team: str) -> None:
+    """Render line-ups on a pitch, with controls to mark players unavailable."""
+    st.caption(
+        "Mark players as unavailable and the prediction at the top updates. "
+        "Ratings and the starting injury list are simulated for demonstration."
+    )
+    pos_order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+
+    for col, team, venue in zip(st.columns(2), (home_team, away_team), ("🏠 Home", "✈️ Away")):
+        with col, st.container(border=True):
+            players = sorted(_squad(team), key=lambda p: pos_order[p["pos"]])
+            _unavailable_players(team)  # make sure the default list exists
+            out = st.multiselect(
+                f"{venue} · {team} — unavailable",
+                [p["name"] for p in players],
+                key=f"out_{team}",
+                placeholder="Everyone available",
+            )
+            st.markdown(_pitch_svg(team, players, out), unsafe_allow_html=True)
+
+            table = pd.DataFrame([
+                {
+                    "#": p["no"],
+                    "Player": p["name"],
+                    "Pos": p["pos"],
+                    "Rating": p["rating"],
+                    "G": p["goals"],
+                    "A": p["assists"],
+                    "Status": (
+                        "❌ Out" if p["name"] in out
+                        else _STATUS_DOUBTFUL if p["status"] == _STATUS_DOUBTFUL
+                        else _STATUS_FIT
+                    ),
+                }
+                for p in players
+            ])
+            st.dataframe(
+                table,
+                hide_index=True,
+                width="stretch",
+                column_config={
+                    "Rating": st.column_config.ProgressColumn(
+                        "Rating", min_value=4.0, max_value=10.0, format="%.1f"
+                    ),
+                },
+            )
 
 
 # ---------------------------------------------------------------------------
 # Page layout
 # ---------------------------------------------------------------------------
+
+def _swap_teams() -> None:
+    st.session_state["home"], st.session_state["away"] = (
+        st.session_state["away"], st.session_state["home"]
+    )
+
 
 def main() -> None:
     st.set_page_config(
@@ -1190,80 +1380,61 @@ def main() -> None:
         layout="wide",
     )
 
-    # ------------------------------------------------------------------ Header
-    st.title("⚽ Premier League Match Outcome Predictor")
-    st.markdown(
-        "Select the **home team** and **away team**, then click **Predict Outcome** "
-        "to get a data-driven prediction from a trained **Random Forest** model."
-    )
-    st.caption(
-        "⚠️ Predictions use historical match data only (form, H2H, home/away record, "
-        "rest days, goal averages). No betting odds or real-time data are used."
-    )
-    st.divider()
-
-    # ---------------------------------------------------------- Load data/model
     df = load_match_data()
     all_teams = sorted(df["HomeTeam"].unique().tolist())
+    st.session_state.setdefault("home", "Manchester City" if "Manchester City" in all_teams else all_teams[0])
+    st.session_state.setdefault("away", "Arsenal" if "Arsenal" in all_teams else all_teams[1])
 
-    # ------------------------------------------------------- Team selection
-    col_home, col_away = st.columns(2)
+    # ------------------------------------------------------------- Sidebar
+    with st.sidebar:
+        st.markdown("## ⚽ Match setup")
+        home_team = st.selectbox("🏠 Home team", all_teams, key="home")
+        st.button("⇅ Swap teams", on_click=_swap_teams, width="stretch")
+        away_team = st.selectbox("✈️ Away team", all_teams, key="away")
 
-    with col_home:
-        st.subheader("🏠 Home Team")
-        default_home = all_teams.index("Manchester City") if "Manchester City" in all_teams else 0
-        home_team = st.selectbox("Select Home Team", all_teams, index=default_home, key="home")
-
-    with col_away:
-        st.subheader("✈️ Away Team")
-        default_away = all_teams.index("Arsenal") if "Arsenal" in all_teams else 1
-        away_team = st.selectbox("Select Away Team", all_teams, index=default_away, key="away")
-
-    st.divider()
-
-    # ------------------------------------------------------------ Predict button
-    same_team = home_team == away_team
-    if same_team:
-        st.warning("Please select two different teams.")
-
-    predict_clicked = st.button(
-        "⚽ Predict Outcome",
-        type="primary",
-        disabled=same_team,
-        use_container_width=True,
-    )
-
-    # -------------------------------------------------------- Results display
-    if predict_clicked and not same_team:
-        with st.spinner("Computing features and running prediction..."):
-            prob_h, prob_d, prob_a = predict(home_team, away_team, df)
-            reference_date = df["Date"].max() + pd.Timedelta(days=7)
-            features = _compute_inference_features(df, home_team, away_team, reference_date)
-
-        probs = {"H": prob_h, "D": prob_d, "A": prob_a}
-        predicted = max(probs, key=probs.get)
+        same_team = home_team == away_team
+        if same_team:
+            st.warning("Pick two different teams.")
+        if st.button("Predict outcome", type="primary", disabled=same_team, width="stretch"):
+            st.session_state["predicted_pair"] = (home_team, away_team)
 
         st.divider()
+        st.caption(
+            "Trained Random Forest using pre-match data only: Elo rating, form, "
+            "home/away record, head-to-head and goal averages. No betting odds."
+        )
+        st.caption("⚠️ The match data in this demo is simulated, not real results.")
 
-        # ---- Audience tabs
-        tab_fans, tab_analysts, tab_coaches, tab_squad = st.tabs([
-            "⚽ Football Fans",
-            "📊 Analysts & Journalists",
-            "🧑‍🏫 Coaches",
-            "👥 Squad & Availability",
-        ])
+    # ------------------------------------------------------------ Main area
+    st.title("Premier League Match Predictor")
 
-        with tab_fans:
-            _render_fans_tab(home_team, away_team, prob_h, prob_d, prob_a, predicted, features)
+    if st.session_state.get("predicted_pair") != (home_team, away_team) or same_team:
+        if "predicted_pair" in st.session_state and not same_team:
+            st.info("👈 Teams changed. Click **Predict outcome** in the sidebar to update.")
+        else:
+            st.info("👈 Pick the home and away teams in the sidebar (tap **»** on a phone), "
+                    "then click **Predict outcome**.")
+        return
 
-        with tab_analysts:
-            _render_analysts_tab(home_team, away_team, prob_h, prob_d, prob_a, features)
+    probs, features = _render_overview(home_team, away_team)
+    prob_h, prob_d, prob_a = probs
+    predicted = max({"H": prob_h, "D": prob_d, "A": prob_a}.items(), key=lambda kv: kv[1])[0]
 
-        with tab_coaches:
-            _render_coaches_tab(home_team, away_team, prob_h, prob_d, prob_a, predicted, features)
-
-        with tab_squad:
-            _render_squad_tab(home_team, away_team)
+    st.markdown("")
+    tab_form, tab_analysts, tab_coaches, tab_squad = st.tabs([
+        "📈 Form & stats",
+        "📊 Analysts",
+        "🧑‍🏫 Coaches",
+        "👥 Squad",
+    ])
+    with tab_form:
+        _render_fans_tab(home_team, away_team, prob_h, prob_d, prob_a, predicted, features)
+    with tab_analysts:
+        _render_analysts_tab(home_team, away_team, prob_h, prob_d, prob_a, features)
+    with tab_coaches:
+        _render_coaches_tab(home_team, away_team, prob_h, prob_d, prob_a, predicted, features)
+    with tab_squad:
+        _render_squad_tab(home_team, away_team)
 
 
 if __name__ == "__main__":
