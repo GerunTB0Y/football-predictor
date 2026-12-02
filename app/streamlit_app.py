@@ -24,6 +24,7 @@ Notes:
 """
 
 import pathlib
+import random
 import sys
 
 import joblib
@@ -46,6 +47,315 @@ from prepare_data import (  # noqa: E402
     _points_from_result, _goals_for, _goals_against,
     _team_result,
 )
+
+
+# ---------------------------------------------------------------------------
+# Player Squad Data — synthetic but realistic rosters per team
+# ---------------------------------------------------------------------------
+
+# Each team has 11 players with position, name, shirt number.
+# Last-match stats and availability are generated deterministically per team
+# so they are consistent within a session but vary per team.
+
+TEAM_SQUADS: dict[str, list[dict]] = {
+    "Arsenal": [
+        {"no": 1,  "name": "David Raya",         "pos": "GK"},
+        {"no": 4,  "name": "Ben White",           "pos": "DEF"},
+        {"no": 6,  "name": "Gabriel Magalhães",   "pos": "DEF"},
+        {"no": 35, "name": "Oleksandr Zinchenko", "pos": "DEF"},
+        {"no": 2,  "name": "Ben White",           "pos": "DEF"},
+        {"no": 29, "name": "Kai Havertz",         "pos": "MID"},
+        {"no": 8,  "name": "Martin Ødegaard",     "pos": "MID"},
+        {"no": 41, "name": "Declan Rice",         "pos": "MID"},
+        {"no": 7,  "name": "Bukayo Saka",         "pos": "FWD"},
+        {"no": 11, "name": "Gabriel Martinelli",  "pos": "FWD"},
+        {"no": 9,  "name": "Gabriel Jesus",       "pos": "FWD"},
+    ],
+    "Aston Villa": [
+        {"no": 1,  "name": "Emiliano Martínez",  "pos": "GK"},
+        {"no": 5,  "name": "Tyrone Mings",        "pos": "DEF"},
+        {"no": 3,  "name": "Lucas Digne",         "pos": "DEF"},
+        {"no": 15, "name": "Ezri Konsa",          "pos": "DEF"},
+        {"no": 2,  "name": "Matty Cash",          "pos": "DEF"},
+        {"no": 7,  "name": "John McGinn",         "pos": "MID"},
+        {"no": 8,  "name": "Douglas Luiz",        "pos": "MID"},
+        {"no": 41, "name": "Youri Tielemans",     "pos": "MID"},
+        {"no": 11, "name": "Leön Bailey",         "pos": "FWD"},
+        {"no": 10, "name": "Emiliano Buendía",    "pos": "FWD"},
+        {"no": 9,  "name": "Ollie Watkins",       "pos": "FWD"},
+    ],
+    "Bournemouth": [
+        {"no": 1,  "name": "Neto",                "pos": "GK"},
+        {"no": 5,  "name": "Lloyd Kelly",         "pos": "DEF"},
+        {"no": 3,  "name": "Milos Kerkez",        "pos": "DEF"},
+        {"no": 6,  "name": "Chris Mepham",        "pos": "DEF"},
+        {"no": 2,  "name": "Adam Smith",          "pos": "DEF"},
+        {"no": 8,  "name": "Philip Billing",      "pos": "MID"},
+        {"no": 4,  "name": "Lewis Cook",          "pos": "MID"},
+        {"no": 14, "name": "Ryan Christie",       "pos": "MID"},
+        {"no": 7,  "name": "Marcus Tavernier",    "pos": "FWD"},
+        {"no": 10, "name": "Dango Ouattara",      "pos": "FWD"},
+        {"no": 9,  "name": "Dominic Solanke",     "pos": "FWD"},
+    ],
+    "Brentford": [
+        {"no": 1,  "name": "Mark Flekken",        "pos": "GK"},
+        {"no": 5,  "name": "Ethan Pinnock",       "pos": "DEF"},
+        {"no": 3,  "name": "Rico Henry",          "pos": "DEF"},
+        {"no": 6,  "name": "Ben Mee",             "pos": "DEF"},
+        {"no": 2,  "name": "Kristoffer Ajer",     "pos": "DEF"},
+        {"no": 8,  "name": "Mathias Jensen",      "pos": "MID"},
+        {"no": 4,  "name": "Christian Nørgaard",  "pos": "MID"},
+        {"no": 19, "name": "Josh Dasilva",        "pos": "MID"},
+        {"no": 7,  "name": "Sergi Canós",         "pos": "FWD"},
+        {"no": 10, "name": "Bryan Mbeumo",        "pos": "FWD"},
+        {"no": 9,  "name": "Ivan Toney",          "pos": "FWD"},
+    ],
+    "Brighton": [
+        {"no": 1,  "name": "Jason Steele",        "pos": "GK"},
+        {"no": 5,  "name": "Lewis Dunk",          "pos": "DEF"},
+        {"no": 3,  "name": "Pervis Estupiñán",    "pos": "DEF"},
+        {"no": 6,  "name": "Adam Webster",        "pos": "DEF"},
+        {"no": 2,  "name": "Tariq Lamptey",       "pos": "DEF"},
+        {"no": 8,  "name": "Billy Gilmour",       "pos": "MID"},
+        {"no": 4,  "name": "Pascal Groß",         "pos": "MID"},
+        {"no": 20, "name": "Moisés Caicedo",      "pos": "MID"},
+        {"no": 7,  "name": "Kaoru Mitoma",        "pos": "FWD"},
+        {"no": 10, "name": "Solly March",         "pos": "FWD"},
+        {"no": 9,  "name": "Danny Welbeck",       "pos": "FWD"},
+    ],
+    "Burnley": [
+        {"no": 1,  "name": "James Trafford",      "pos": "GK"},
+        {"no": 5,  "name": "Jordan Beyer",        "pos": "DEF"},
+        {"no": 3,  "name": "Charlie Taylor",      "pos": "DEF"},
+        {"no": 6,  "name": "Dara O'Shea",         "pos": "DEF"},
+        {"no": 2,  "name": "Connor Roberts",      "pos": "DEF"},
+        {"no": 8,  "name": "Josh Cullen",         "pos": "MID"},
+        {"no": 4,  "name": "Jack Cork",           "pos": "MID"},
+        {"no": 14, "name": "Sander Berge",        "pos": "MID"},
+        {"no": 7,  "name": "Anass Zaroury",       "pos": "FWD"},
+        {"no": 10, "name": "Manuel Benson",       "pos": "FWD"},
+        {"no": 9,  "name": "Lyle Foster",         "pos": "FWD"},
+    ],
+    "Chelsea": [
+        {"no": 1,  "name": "Robert Sánchez",      "pos": "GK"},
+        {"no": 5,  "name": "Benoit Badiashile",   "pos": "DEF"},
+        {"no": 3,  "name": "Ben Chilwell",        "pos": "DEF"},
+        {"no": 6,  "name": "Thiago Silva",        "pos": "DEF"},
+        {"no": 2,  "name": "Reece James",         "pos": "DEF"},
+        {"no": 8,  "name": "Enzo Fernández",      "pos": "MID"},
+        {"no": 4,  "name": "Moises Caicedo",      "pos": "MID"},
+        {"no": 14, "name": "Conor Gallagher",     "pos": "MID"},
+        {"no": 7,  "name": "Raheem Sterling",     "pos": "FWD"},
+        {"no": 10, "name": "Mykhailo Mudryk",     "pos": "FWD"},
+        {"no": 9,  "name": "Nicolas Jackson",     "pos": "FWD"},
+    ],
+    "Crystal Palace": [
+        {"no": 1,  "name": "Sam Johnstone",       "pos": "GK"},
+        {"no": 5,  "name": "Marc Guéhi",          "pos": "DEF"},
+        {"no": 3,  "name": "Tyrick Mitchell",     "pos": "DEF"},
+        {"no": 6,  "name": "Joachim Andersen",    "pos": "DEF"},
+        {"no": 2,  "name": "Daniel Muñoz",        "pos": "DEF"},
+        {"no": 8,  "name": "Will Hughes",         "pos": "MID"},
+        {"no": 4,  "name": "Cheick Doucouré",     "pos": "MID"},
+        {"no": 14, "name": "Jefferson Lerma",     "pos": "MID"},
+        {"no": 7,  "name": "Michael Olise",       "pos": "FWD"},
+        {"no": 10, "name": "Eberechi Eze",        "pos": "FWD"},
+        {"no": 9,  "name": "Jean-Philippe Mateta","pos": "FWD"},
+    ],
+    "Everton": [
+        {"no": 1,  "name": "Jordan Pickford",     "pos": "GK"},
+        {"no": 5,  "name": "Michael Keane",       "pos": "DEF"},
+        {"no": 3,  "name": "Vitaliy Mykolenko",   "pos": "DEF"},
+        {"no": 6,  "name": "James Tarkowski",     "pos": "DEF"},
+        {"no": 2,  "name": "Séamus Coleman",      "pos": "DEF"},
+        {"no": 8,  "name": "Amadou Onana",        "pos": "MID"},
+        {"no": 4,  "name": "Idrissa Gueye",       "pos": "MID"},
+        {"no": 14, "name": "James Garner",        "pos": "MID"},
+        {"no": 7,  "name": "Dwight McNeil",       "pos": "FWD"},
+        {"no": 10, "name": "Abdoulaye Doucouré",  "pos": "FWD"},
+        {"no": 9,  "name": "Dominic Calvert-Lewin","pos": "FWD"},
+    ],
+    "Fulham": [
+        {"no": 1,  "name": "Bernd Leno",          "pos": "GK"},
+        {"no": 5,  "name": "Tim Ream",            "pos": "DEF"},
+        {"no": 3,  "name": "Antonee Robinson",    "pos": "DEF"},
+        {"no": 6,  "name": "Tosin Adarabioyo",    "pos": "DEF"},
+        {"no": 2,  "name": "Kenny Tete",          "pos": "DEF"},
+        {"no": 8,  "name": "João Palhinha",       "pos": "MID"},
+        {"no": 4,  "name": "Harrison Reed",       "pos": "MID"},
+        {"no": 14, "name": "Andreas Pereira",     "pos": "MID"},
+        {"no": 7,  "name": "Harry Wilson",        "pos": "FWD"},
+        {"no": 10, "name": "Bobby Decordova-Reid","pos": "FWD"},
+        {"no": 9,  "name": "Aleksandar Mitrović", "pos": "FWD"},
+    ],
+    "Leeds United": [
+        {"no": 1,  "name": "Illan Meslier",       "pos": "GK"},
+        {"no": 5,  "name": "Robin Koch",          "pos": "DEF"},
+        {"no": 3,  "name": "Junior Firpo",        "pos": "DEF"},
+        {"no": 6,  "name": "Liam Cooper",         "pos": "DEF"},
+        {"no": 2,  "name": "Luke Ayling",         "pos": "DEF"},
+        {"no": 8,  "name": "Adam Forshaw",        "pos": "MID"},
+        {"no": 4,  "name": "Kalvin Phillips",     "pos": "MID"},
+        {"no": 14, "name": "Mateusz Klich",       "pos": "MID"},
+        {"no": 7,  "name": "Jack Harrison",       "pos": "FWD"},
+        {"no": 10, "name": "Rodrigo Moreno",      "pos": "FWD"},
+        {"no": 9,  "name": "Patrick Bamford",     "pos": "FWD"},
+    ],
+    "Leicester City": [
+        {"no": 1,  "name": "Danny Ward",          "pos": "GK"},
+        {"no": 5,  "name": "Jonny Evans",         "pos": "DEF"},
+        {"no": 3,  "name": "Luke Thomas",         "pos": "DEF"},
+        {"no": 6,  "name": "Wout Faes",           "pos": "DEF"},
+        {"no": 2,  "name": "Ricardo Pereira",     "pos": "DEF"},
+        {"no": 8,  "name": "Wilfred Ndidi",       "pos": "MID"},
+        {"no": 4,  "name": "Boubakary Soumaré",   "pos": "MID"},
+        {"no": 14, "name": "James Maddison",      "pos": "MID"},
+        {"no": 7,  "name": "Harvey Barnes",       "pos": "FWD"},
+        {"no": 10, "name": "Kelechi Iheanacho",   "pos": "FWD"},
+        {"no": 9,  "name": "Jamie Vardy",         "pos": "FWD"},
+    ],
+    "Liverpool": [
+        {"no": 1,  "name": "Alisson Becker",      "pos": "GK"},
+        {"no": 5,  "name": "Ibrahima Konaté",     "pos": "DEF"},
+        {"no": 3,  "name": "Andrew Robertson",    "pos": "DEF"},
+        {"no": 6,  "name": "Virgil van Dijk",     "pos": "DEF"},
+        {"no": 66, "name": "Trent Alexander-Arnold","pos": "DEF"},
+        {"no": 8,  "name": "Harvey Elliott",      "pos": "MID"},
+        {"no": 4,  "name": "Thiago Alcântara",    "pos": "MID"},
+        {"no": 14, "name": "Jordan Henderson",    "pos": "MID"},
+        {"no": 7,  "name": "Luis Díaz",           "pos": "FWD"},
+        {"no": 10, "name": "Alexis Mac Allister", "pos": "FWD"},
+        {"no": 9,  "name": "Darwin Núñez",        "pos": "FWD"},
+    ],
+    "Manchester City": [
+        {"no": 31, "name": "Ederson",             "pos": "GK"},
+        {"no": 5,  "name": "John Stones",         "pos": "DEF"},
+        {"no": 3,  "name": "Rúben Dias",          "pos": "DEF"},
+        {"no": 6,  "name": "Mánuel Akanji",       "pos": "DEF"},
+        {"no": 2,  "name": "Kyle Walker",         "pos": "DEF"},
+        {"no": 8,  "name": "Rodri",               "pos": "MID"},
+        {"no": 4,  "name": "Kevin De Bruyne",     "pos": "MID"},
+        {"no": 16, "name": "Rodri",               "pos": "MID"},
+        {"no": 7,  "name": "Phil Foden",          "pos": "FWD"},
+        {"no": 10, "name": "Bernardo Silva",      "pos": "FWD"},
+        {"no": 9,  "name": "Erling Haaland",      "pos": "FWD"},
+    ],
+    "Manchester United": [
+        {"no": 1,  "name": "André Onana",         "pos": "GK"},
+        {"no": 5,  "name": "Harry Maguire",       "pos": "DEF"},
+        {"no": 3,  "name": "Luke Shaw",           "pos": "DEF"},
+        {"no": 6,  "name": "Lisandro Martínez",   "pos": "DEF"},
+        {"no": 2,  "name": "Diogo Dalot",         "pos": "DEF"},
+        {"no": 8,  "name": "Bruno Fernandes",     "pos": "MID"},
+        {"no": 4,  "name": "Scott McTominay",     "pos": "MID"},
+        {"no": 14, "name": "Christian Eriksen",   "pos": "MID"},
+        {"no": 7,  "name": "Jadon Sancho",        "pos": "FWD"},
+        {"no": 10, "name": "Marcus Rashford",     "pos": "FWD"},
+        {"no": 9,  "name": "Rasmus Højlund",      "pos": "FWD"},
+    ],
+    "Newcastle United": [
+        {"no": 1,  "name": "Nick Pope",           "pos": "GK"},
+        {"no": 5,  "name": "Fabian Schär",        "pos": "DEF"},
+        {"no": 3,  "name": "Dan Burn",            "pos": "DEF"},
+        {"no": 6,  "name": "Sven Botman",         "pos": "DEF"},
+        {"no": 2,  "name": "Kieran Trippier",     "pos": "DEF"},
+        {"no": 8,  "name": "Joelinton",           "pos": "MID"},
+        {"no": 4,  "name": "Bruno Guimarães",     "pos": "MID"},
+        {"no": 14, "name": "Sean Longstaff",      "pos": "MID"},
+        {"no": 7,  "name": "Jacob Murphy",        "pos": "FWD"},
+        {"no": 10, "name": "Anthony Gordon",      "pos": "FWD"},
+        {"no": 9,  "name": "Alexander Isak",      "pos": "FWD"},
+    ],
+    "Nottingham Forest": [
+        {"no": 1,  "name": "Matt Turner",         "pos": "GK"},
+        {"no": 5,  "name": "Joe Worrall",         "pos": "DEF"},
+        {"no": 3,  "name": "Harry Toffolo",       "pos": "DEF"},
+        {"no": 6,  "name": "Scott McKenna",       "pos": "DEF"},
+        {"no": 2,  "name": "Neco Williams",       "pos": "DEF"},
+        {"no": 8,  "name": "Ryan Yates",          "pos": "MID"},
+        {"no": 4,  "name": "Orel Mangala",        "pos": "MID"},
+        {"no": 14, "name": "Morgan Gibbs-White",  "pos": "MID"},
+        {"no": 7,  "name": "Callum Hudson-Odoi",  "pos": "FWD"},
+        {"no": 10, "name": "Brennan Johnson",     "pos": "FWD"},
+        {"no": 9,  "name": "Chris Wood",          "pos": "FWD"},
+    ],
+    "Southampton": [
+        {"no": 1,  "name": "Gavin Bazunu",        "pos": "GK"},
+        {"no": 5,  "name": "Jan Bednarek",        "pos": "DEF"},
+        {"no": 3,  "name": "Romain Perraud",      "pos": "DEF"},
+        {"no": 6,  "name": "Duje Caleta-Car",     "pos": "DEF"},
+        {"no": 2,  "name": "Kyle Walker-Peters",  "pos": "DEF"},
+        {"no": 8,  "name": "Ibrahima Diallo",     "pos": "MID"},
+        {"no": 4,  "name": "James Ward-Prowse",   "pos": "MID"},
+        {"no": 14, "name": "Stuart Armstrong",    "pos": "MID"},
+        {"no": 7,  "name": "Sékou Mara",          "pos": "FWD"},
+        {"no": 10, "name": "Che Adams",           "pos": "FWD"},
+        {"no": 9,  "name": "Adam Armstrong",      "pos": "FWD"},
+    ],
+    "Tottenham": [
+        {"no": 1,  "name": "Guglielmo Vicario",   "pos": "GK"},
+        {"no": 5,  "name": "Cristian Romero",     "pos": "DEF"},
+        {"no": 3,  "name": "Destiny Udogie",      "pos": "DEF"},
+        {"no": 6,  "name": "Micky van de Ven",    "pos": "DEF"},
+        {"no": 2,  "name": "Pedro Porro",         "pos": "DEF"},
+        {"no": 8,  "name": "Yves Bissouma",       "pos": "MID"},
+        {"no": 4,  "name": "Pape Matar Sarr",     "pos": "MID"},
+        {"no": 14, "name": "James Maddison",      "pos": "MID"},
+        {"no": 7,  "name": "Heung-min Son",       "pos": "FWD"},
+        {"no": 10, "name": "Dejan Kulusevski",    "pos": "FWD"},
+        {"no": 9,  "name": "Richarlison",         "pos": "FWD"},
+    ],
+    "West Ham": [
+        {"no": 1,  "name": "Lukasz Fabianski",    "pos": "GK"},
+        {"no": 5,  "name": "Kurt Zouma",          "pos": "DEF"},
+        {"no": 3,  "name": "Aaron Cresswell",     "pos": "DEF"},
+        {"no": 6,  "name": "Nayef Aguerd",        "pos": "DEF"},
+        {"no": 2,  "name": "Ben Johnson",         "pos": "DEF"},
+        {"no": 8,  "name": "Tomáš Souček",        "pos": "MID"},
+        {"no": 4,  "name": "Declan Rice",         "pos": "MID"},
+        {"no": 14, "name": "Said Benrahma",       "pos": "MID"},
+        {"no": 7,  "name": "Jarrod Bowen",        "pos": "FWD"},
+        {"no": 10, "name": "Lucas Paquetá",       "pos": "FWD"},
+        {"no": 9,  "name": "Michail Antonio",     "pos": "FWD"},
+    ],
+}
+
+# Status options
+_STATUS_FIT        = "✅ Fit"
+_STATUS_INJURED    = "🤕 Injured"
+_STATUS_SUSPENDED  = "🟥 Suspended"
+_STATUS_DOUBTFUL   = "⚠️ Doubtful"
+
+
+def _get_squad_data(team: str, seed: int) -> list[dict]:
+    """Return player list with deterministic last-match stats and default availability."""
+    rng = random.Random(seed)
+    players = TEAM_SQUADS.get(team, [])
+    result = []
+    for p in players:
+        pos = p["pos"]
+        # Realistic rating range per position
+        base = {"GK": 6.5, "DEF": 6.5, "MID": 6.8, "FWD": 7.0}[pos]
+        rating = round(rng.uniform(base - 1.0, base + 2.0), 1)
+        rating = min(10.0, max(4.0, rating))
+        # Goals and assists more likely for FWD/MID
+        goals   = rng.choices([0, 1, 2], weights=[70, 22, 8])[0] if pos in ("FWD", "MID") else 0
+        assists = rng.choices([0, 1],    weights=[75, 25])[0]     if pos in ("FWD", "MID", "DEF") else 0
+        # ~85% fit, 10% injured, 5% suspended/doubtful
+        status = rng.choices(
+            [_STATUS_FIT, _STATUS_INJURED, _STATUS_SUSPENDED, _STATUS_DOUBTFUL],
+            weights=[85, 7, 4, 4],
+        )[0]
+        result.append({
+            "no":      p["no"],
+            "name":    p["name"],
+            "pos":     pos,
+            "rating":  rating,
+            "goals":   goals,
+            "assists": assists,
+            "status":  status,
+        })
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -759,6 +1069,114 @@ def _render_coaches_tab(
 
 
 # ---------------------------------------------------------------------------
+# Tab 4 — Squad & Player Availability
+# ---------------------------------------------------------------------------
+
+def _render_squad_tab(home_team: str, away_team: str) -> None:
+    """Render the Squad & Player Availability view for both teams."""
+
+    sq1, sq2 = st.columns(2)
+
+    def _render_team_squad(team: str, is_home: bool) -> None:
+        icon = "🏠" if is_home else "✈️"
+        colour = "#1a7f4b" if is_home else "#1565c0"
+        seed = sum(ord(c) for c in team)   # deterministic per team name
+        players = _get_squad_data(team, seed)
+
+        st.markdown(
+            f"<div style='border-top:4px solid {colour}; border-radius:4px; "
+            f"padding:4px 0 12px 0; margin-bottom:8px;'>"
+            f"<span style='font-size:1.1rem; font-weight:700;'>{icon} {team}</span>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
+
+        # Summary counts
+        fit_count      = sum(1 for p in players if p["status"] == _STATUS_FIT)
+        injured_count  = sum(1 for p in players if p["status"] == _STATUS_INJURED)
+        susp_count     = sum(1 for p in players if p["status"] == _STATUS_SUSPENDED)
+        doubt_count    = sum(1 for p in players if p["status"] == _STATUS_DOUBTFUL)
+
+        s1, s2, s3, s4 = st.columns(4)
+        s1.metric("✅ Fit",        fit_count)
+        s2.metric("🤕 Injured",   injured_count)
+        s3.metric("🟥 Suspended", susp_count)
+        s4.metric("⚠️ Doubtful",  doubt_count)
+
+        st.markdown("")
+
+        # Build player table HTML
+        pos_order = {"GK": 0, "DEF": 1, "MID": 2, "FWD": 3}
+        sorted_players = sorted(players, key=lambda p: pos_order.get(p["pos"], 9))
+
+        def _rating_colour(r: float) -> str:
+            if r >= 8.0:   return "#198754"
+            if r >= 6.5:   return "#fd7e14"
+            return "#dc3545"
+
+        def _status_colour(s: str) -> str:
+            return {
+                _STATUS_FIT:       "#198754",
+                _STATUS_INJURED:   "#dc3545",
+                _STATUS_SUSPENDED: "#c0392b",
+                _STATUS_DOUBTFUL:  "#fd7e14",
+            }.get(s, "#6c757d")
+
+        rows_html = ""
+        for p in sorted_players:
+            rc = _rating_colour(p["rating"])
+            sc = _status_colour(p["status"])
+            goals_str   = f"{p['goals']}⚽" if p["goals"] > 0 else "—"
+            assists_str = f"{p['assists']}🎯" if p["assists"] > 0 else "—"
+            rows_html += (
+                f"<tr style='border-bottom:1px solid #f0f0f0;'>"
+                f"<td style='padding:6px 8px; color:#57606a; font-size:0.8rem;'>{p['no']}</td>"
+                f"<td style='padding:6px 8px; font-weight:600;'>{p['name']}</td>"
+                f"<td style='padding:6px 8px; color:#57606a; font-size:0.8rem;'>{p['pos']}</td>"
+                f"<td style='padding:6px 8px; font-weight:700; color:{rc};'>{p['rating']}</td>"
+                f"<td style='padding:6px 8px; text-align:center;'>{goals_str}</td>"
+                f"<td style='padding:6px 8px; text-align:center;'>{assists_str}</td>"
+                f"<td style='padding:6px 8px; font-size:0.82rem; color:{sc}; font-weight:600;'>{p['status']}</td>"
+                f"</tr>"
+            )
+
+        table_html = (
+            "<table style='width:100%; border-collapse:collapse; font-size:0.88rem;'>"
+            "<thead><tr style='background:#f7f8fa;'>"
+            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>#</th>"
+            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Player</th>"
+            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Pos</th>"
+            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Rating</th>"
+            "<th style='padding:6px 8px; text-align:center; color:#57606a; font-weight:600;'>Goals</th>"
+            "<th style='padding:6px 8px; text-align:center; color:#57606a; font-weight:600;'>Assists</th>"
+            "<th style='padding:6px 8px; text-align:left; color:#57606a; font-weight:600;'>Next Match</th>"
+            "</tr></thead>"
+            f"<tbody>{rows_html}</tbody>"
+            "</table>"
+        )
+        st.markdown(table_html, unsafe_allow_html=True)
+
+        # Unavailable players callout
+        unavail = [p for p in players if p["status"] != _STATUS_FIT]
+        if unavail:
+            st.markdown("")
+            names = ", ".join(f"**{p['name']}** ({p['status']})" for p in unavail)
+            st.warning(f"⚠️ Unavailable for next match: {names}")
+        else:
+            st.success("All players fit and available for the next match.")
+
+    with sq1:
+        _render_team_squad(home_team, is_home=True)
+    with sq2:
+        _render_team_squad(away_team, is_home=False)
+
+    st.caption(
+        "⚠️ Player ratings and availability shown here are simulated for demonstration purposes. "
+        "In a production system these would be pulled from a live football data API."
+    )
+
+
+# ---------------------------------------------------------------------------
 # Page layout
 # ---------------------------------------------------------------------------
 
@@ -825,10 +1243,11 @@ def main() -> None:
         st.divider()
 
         # ---- Audience tabs
-        tab_fans, tab_analysts, tab_coaches = st.tabs([
+        tab_fans, tab_analysts, tab_coaches, tab_squad = st.tabs([
             "⚽ Football Fans",
             "📊 Analysts & Journalists",
             "🧑‍🏫 Coaches",
+            "👥 Squad & Availability",
         ])
 
         with tab_fans:
@@ -839,6 +1258,9 @@ def main() -> None:
 
         with tab_coaches:
             _render_coaches_tab(home_team, away_team, prob_h, prob_d, prob_a, predicted, features)
+
+        with tab_squad:
+            _render_squad_tab(home_team, away_team)
 
 
 if __name__ == "__main__":
