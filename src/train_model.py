@@ -121,7 +121,7 @@ def main() -> None:
     print("-" * 65)
 
     baseline = RandomForestClassifier(
-        n_estimators=100, random_state=42, n_jobs=-1, class_weight="balanced"
+        n_estimators=100, random_state=42, n_jobs=-1
     )
     baseline.fit(X_train, y_train)
 
@@ -137,17 +137,17 @@ def main() -> None:
     print("-" * 65)
 
     param_grid = {
-        "n_estimators":    [200, 300],
-        "max_depth":       [5, 10, 15],
-        "min_samples_leaf": [10, 20, 40],
+        "n_estimators":    [300, 500],
+        "max_depth":       [4, 5, 8],
+        "min_samples_leaf": [20, 40, 80],
     }
 
     grid_search = GridSearchCV(
         estimator=RandomForestClassifier(
-            random_state=42, n_jobs=-1, class_weight="balanced"
+            random_state=42, n_jobs=-1
         ),
         param_grid=param_grid,
-        scoring="balanced_accuracy",
+        scoring="neg_log_loss",   # rewards honest probabilities, not forced class balance
         cv=3,
         n_jobs=-1,
         verbose=0,
@@ -158,7 +158,7 @@ def main() -> None:
     best_params   = grid_search.best_params_
     best_cv_score = grid_search.best_score_
     print(f"\n  Best params  : {best_params}")
-    print(f"  Best CV acc  : {best_cv_score:.4f}")
+    print(f"  Best CV log loss : {-best_cv_score:.4f}  (lower is better)")
 
     y_pred_gs = grid_search.best_estimator_.predict(X_val)
     _print_metrics(y_val, y_pred_gs, label="Grid-search best — Validation")
@@ -174,13 +174,15 @@ def main() -> None:
     y_trainval = pd.concat([y_train, y_val], ignore_index=True)
 
     final_model = RandomForestClassifier(
-        **best_params, random_state=42, n_jobs=-1, class_weight="balanced"
+        **best_params, random_state=42, n_jobs=-1
     )
     final_model.fit(X_trainval, y_trainval)
 
     y_pred_ho = final_model.predict(X_holdout)
     ho_acc = accuracy_score(y_holdout, y_pred_ho)
+    home_pick_acc = float((y_holdout == "H").mean())
     print(f"\n  Hold-out accuracy (final model) : {ho_acc:.4f}  ({ho_acc:.1%})")
+    print(f"  Baseline: always pick home win   : {home_pick_acc:.4f}  ({home_pick_acc:.1%})")
 
     # ------------------------------------------------------------------
     # 6. Classification report

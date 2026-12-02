@@ -28,6 +28,10 @@ Feature set (all numeric — no team names, no post-match data):
   - home_goals_conceded_avg: home team avg goals conceded (last 5)
   - away_goals_scored_avg  : away team avg goals scored (last 5)
   - away_goals_conceded_avg: away team avg goals conceded (last 5)
+  - home_elo / away_elo    : Elo rating before the match
+  - elo_diff               : home_elo + home advantage − away_elo
+  - home/away_ppg_long     : points per game over the last 38 matches
+  - home/away_gd_long      : goal difference per game over the last 38 matches
 
 Target: 'result' column — 'H', 'D', or 'A'.
 
@@ -73,6 +77,14 @@ FEATURE_COLS = [
     "home_goals_conceded_avg",
     "away_goals_scored_avg",
     "away_goals_conceded_avg",
+    # Long-run strength — the strongest predictors of the result
+    "home_elo",
+    "away_elo",
+    "elo_diff",
+    "home_ppg_long",
+    "away_ppg_long",
+    "home_gd_long",
+    "away_gd_long",
 ]
 
 TARGET_COL = "result"   # 'H', 'D', or 'A'

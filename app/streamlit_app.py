@@ -45,7 +45,7 @@ from feature_engineering import FEATURE_COLS  # noqa: E402
 from prepare_data import (  # noqa: E402
     FORM_WINDOW, H2H_WINDOW,
     _points_from_result, _goals_for, _goals_against,
-    _team_result,
+    _team_result, build_ratings,
 )
 
 
@@ -506,7 +506,10 @@ def _compute_inference_features(
     away_rest = _rest_days(away_team)
     rest_diff = (home_rest - away_rest) if not (np.isnan(home_rest) or np.isnan(away_rest)) else np.nan
 
+    rating_features = build_ratings(prior).features(home_team, away_team)
+
     return {
+        **rating_features,
         # Core model features
         "home_form": home_form,
         "away_form": away_form,

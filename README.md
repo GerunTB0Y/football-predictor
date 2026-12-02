@@ -186,3 +186,21 @@ Football Predictor/
 | `home_goals_conceded_avg` | Home team average goals conceded (last 5) |
 | `away_goals_scored_avg` | Away team average goals scored (last 5) |
 | `away_goals_conceded_avg` | Away team average goals conceded (last 5) |
+| `home_elo` / `away_elo` | Elo rating of each team before the match |
+| `elo_diff` | `home_elo + home advantage − away_elo` |
+| `home_ppg_long` / `away_ppg_long` | Points per game over the last 38 matches |
+| `home_gd_long` / `away_gd_long` | Goal difference per game over the last 38 matches |
+
+## Model accuracy
+
+Measured on the final season (380 matches the model never saw):
+
+| | Accuracy |
+|---|---|
+| This model | 43.9% |
+| Always pick "home win" | 43.9% |
+| Best possible on this dataset (knowing each team's true strength) | 46.3% |
+
+The dataset is synthetic and results are mostly random, so no model can do
+much better than ~46% on it. On real Premier League data, good models reach
+roughly 50–55%.

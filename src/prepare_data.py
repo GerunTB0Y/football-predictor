@@ -24,6 +24,10 @@ that fixture's date so there is no data leakage.
   home_goals_conceded_avg: home team average goals conceded in last 5 matches
   away_goals_scored_avg  : away team average goals scored in last 5 matches
   away_goals_conceded_avg: away team average goals conceded in last 5 matches
+  home_elo / away_elo    : Elo rating of each team before the match
+  elo_diff               : home_elo + home advantage − away_elo
+  home_ppg_long / away_ppg_long : points per game over the last 38 matches
+  home_gd_long / away_gd_long   : goal difference per game over the last 38 matches
 
 Target variable
 ---------------
@@ -59,6 +63,17 @@ PROCESSED_DIR = ROOT / "data" / "processed"
 
 FORM_WINDOW = 5      # number of recent matches to compute form over
 H2H_WINDOW = 10     # max number of recent H2H meetings to consider
+LONG_WINDOW = 38    # one season of matches for long-run strength features
+
+ELO_START = 1500.0
+ELO_K = 20.0
+ELO_HOME_ADV = 60.0
+
+RATING_COLS = [
+    "home_elo", "away_elo", "elo_diff",
+    "home_ppg_long", "away_ppg_long",
+    "home_gd_long", "away_gd_long",
+]
 
 
 # ---------------------------------------------------------------------------
@@ -104,6 +119,63 @@ def _team_result(row: pd.Series, team: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Long-run team strength: Elo rating + last-season points / goal difference
+# ---------------------------------------------------------------------------
+
+class TeamRatings:
+    """Track each team's Elo rating and long-run results, match by match.
+
+    Short-term form (last 5 games) is very noisy. These ratings capture how
+    strong a team is over a longer period, which is the main driver of
+    results.
+    """
+
+    def __init__(self) -> None:
+        self.elo: dict[str, float] = {}
+        self.history: dict[str, list[tuple[int, int]]] = {}  # (points, goal diff)
+
+    def features(self, home: str, away: str) -> dict[str, float]:
+        """Pre-match rating features for a fixture (uses only past matches)."""
+        h_elo = self.elo.get(home, ELO_START)
+        a_elo = self.elo.get(away, ELO_START)
+        out = {
+            "home_elo": h_elo,
+            "away_elo": a_elo,
+            "elo_diff": h_elo + ELO_HOME_ADV - a_elo,
+        }
+        for side, team in (("home", home), ("away", away)):
+            recent = self.history.get(team, [])[-LONG_WINDOW:]
+            out[f"{side}_ppg_long"] = float(np.mean([p for p, _ in recent])) if recent else np.nan
+            out[f"{side}_gd_long"] = float(np.mean([g for _, g in recent])) if recent else np.nan
+        return out
+
+    def update(self, home: str, away: str, home_goals: int, away_goals: int) -> None:
+        """Update ratings after a match has been played."""
+        h_elo = self.elo.get(home, ELO_START)
+        a_elo = self.elo.get(away, ELO_START)
+        expected = 1 / (1 + 10 ** (-(h_elo + ELO_HOME_ADV - a_elo) / 400))
+        gd = home_goals - away_goals
+        actual = 1.0 if gd > 0 else 0.5 if gd == 0 else 0.0
+        margin = np.log(abs(gd) + 1) + 1 if gd else 1.0
+        change = ELO_K * margin * (actual - expected)
+        self.elo[home] = h_elo + change
+        self.elo[away] = a_elo - change
+
+        home_pts = 3 if gd > 0 else 1 if gd == 0 else 0
+        away_pts = 3 if gd < 0 else 1 if gd == 0 else 0
+        self.history.setdefault(home, []).append((home_pts, gd))
+        self.history.setdefault(away, []).append((away_pts, -gd))
+
+
+def build_ratings(df: pd.DataFrame) -> TeamRatings:
+    """Replay every match in date order and return the final ratings."""
+    ratings = TeamRatings()
+    for r in df.sort_values("Date").itertuples():
+        ratings.update(r.HomeTeam, r.AwayTeam, int(r.FTHG), int(r.FTAG))
+    return ratings
+
+
+# ---------------------------------------------------------------------------
 # Core feature computation
 # ---------------------------------------------------------------------------
 
@@ -135,9 +207,11 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         "home_rest_days", "away_rest_days", "rest_diff",
         "home_goals_scored_avg", "home_goals_conceded_avg",
         "away_goals_scored_avg", "away_goals_conceded_avg",
-    ]
+    ] + RATING_COLS
     for col in feature_cols:
         df[col] = np.nan
+
+    ratings = TeamRatings()
 
     for idx in range(len(df)):
         match = df.iloc[idx]
@@ -145,6 +219,11 @@ def compute_features(df: pd.DataFrame) -> pd.DataFrame:
         home = match["HomeTeam"]
         away = match["AwayTeam"]
         season = match["Season"]
+
+        # --- Long-run strength (Elo, last-38 points & goal diff) -------------
+        for col, val in ratings.features(home, away).items():
+            df.at[idx, col] = val
+        ratings.update(home, away, int(match["FTHG"]), int(match["FTAG"]))
 
         # All prior matches (strictly before this match's date)
         prior = df.iloc[:idx]
