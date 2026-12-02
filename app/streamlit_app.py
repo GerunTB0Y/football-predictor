@@ -23,9 +23,13 @@ Notes:
   No betting odds or real-time statistics are used.
 """
 
+import base64
+import functools
 import pathlib
 import random
+import re
 import sys
+import unicodedata
 from collections import Counter
 
 import joblib
@@ -1115,6 +1119,95 @@ def _team_style(team: str) -> tuple[str, str]:
     return TEAM_STYLE.get(team, (team[:3].upper(), "#57606a"))
 
 
+# ---------------------------------------------------------------------------
+# Club badges and player pictures
+# ---------------------------------------------------------------------------
+# Official crests and player photos are copyrighted, so the app draws its own
+# badges and avatars. To use real images you have the rights to, drop them in
+# assets/logos/ and assets/players/ (see assets/README.md) and they replace the
+# drawn versions automatically.
+
+ASSETS_DIR = ROOT / "assets"
+_IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+                ".webp": "image/webp", ".svg": "image/svg+xml"}
+
+TEAM_TRIM: dict[str, str] = {
+    "Arsenal": "#ffffff", "Aston Villa": "#95bfe5", "Bournemouth": "#000000",
+    "Brentford": "#ffffff", "Brighton": "#ffffff", "Burnley": "#99d6ea",
+    "Chelsea": "#ffffff", "Crystal Palace": "#c4122e", "Everton": "#ffffff",
+    "Fulham": "#ffffff", "Leeds United": "#ffcd00", "Leicester City": "#fdbe11",
+    "Liverpool": "#00b2a9", "Manchester City": "#1c2c5b", "Manchester United": "#fbe122",
+    "Newcastle United": "#ffffff", "Nottingham Forest": "#ffffff", "Southampton": "#ffffff",
+    "Tottenham": "#ffffff", "West Ham": "#1bb1e7",
+}
+
+
+_SPECIAL_LETTERS = str.maketrans({
+    "Ø": "O", "ø": "o", "Đ": "D", "đ": "d", "ı": "i", "Ł": "L", "ł": "l", "ß": "ss", "Æ": "AE", "æ": "ae",
+})
+
+
+def slugify(name: str) -> str:
+    """'Martin Ødegaard' -> 'martin-odegaard' (used for image file names)."""
+    ascii_name = unicodedata.normalize("NFKD", name.translate(_SPECIAL_LETTERS))
+    ascii_name = ascii_name.encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "-", ascii_name.lower()).strip("-")
+
+
+@functools.lru_cache(maxsize=512)
+def _image_data_uri(folder: str, name: str) -> str | None:
+    """Return a data URI for assets/<folder>/<slug>.<ext> if the file exists."""
+    for ext, mime in _IMAGE_TYPES.items():
+        path = ASSETS_DIR / folder / f"{slugify(name)}{ext}"
+        if path.exists():
+            return f"data:{mime};base64,{base64.b64encode(path.read_bytes()).decode()}"
+    return None
+
+
+def club_badge_html(team: str, size: int = 64) -> str:
+    """The club's logo from assets/logos/, or a drawn shield in club colours."""
+    logo = _image_data_uri("logos", team)
+    if logo:
+        return (f"<img src='{logo}' alt='{team} logo' "
+                f"style='width:{size}px; height:{size}px; object-fit:contain;'/>")
+    code, colour = _team_style(team)
+    trim = TEAM_TRIM.get(team, "#ffffff")
+    clip = f"shield-{slugify(team)}"
+    shield = "M32 3 L59 11 V37 C59 54 46 64 32 69 C18 64 5 54 5 37 V11 Z"
+    return (
+        f"<svg width='{size}' height='{size * 72 // 64}' viewBox='0 0 64 72' role='img' "
+        f"aria-label='{team} badge'>"
+        f"<defs><clipPath id='{clip}'><path d='{shield}'/></clipPath></defs>"
+        f"<path d='{shield}' fill='{colour}'/>"
+        f"<rect x='0' y='44' width='64' height='7' fill='{trim}' clip-path='url(#{clip})'/>"
+        f"<path d='{shield}' fill='none' stroke='{trim}' stroke-width='3'/>"
+        f"<text x='32' y='36' text-anchor='middle' font-size='15' font-weight='800' "
+        f"fill='#ffffff' stroke='rgba(0,0,0,0.25)' stroke-width='0.6' "
+        f"font-family='sans-serif'>{code}</text></svg>"
+    )
+
+
+def _initials(name: str) -> str:
+    parts = name.split()
+    return (parts[0][0] + parts[-1][0]).upper() if len(parts) > 1 else name[:2].upper()
+
+
+def player_picture_uri(team: str, player_name: str) -> str:
+    """Player photo from assets/players/, or a drawn avatar with initials."""
+    photo = _image_data_uri("players", player_name)
+    if photo:
+        return photo
+    _, colour = _team_style(team)
+    trim = TEAM_TRIM.get(team, "#ffffff")
+    svg = (
+        "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>"
+        f"<circle cx='32' cy='32' r='30' fill='{colour}' stroke='{trim}' stroke-width='4'/>"
+        f"<text x='32' y='40' text-anchor='middle' font-size='22' font-weight='700' "
+        f"font-family='sans-serif' fill='#ffffff'>{_initials(player_name)}</text></svg>"
+    )
+    return "data:image/svg+xml;base64," + base64.b64encode(svg.encode()).decode()
+
+
 @st.cache_data(show_spinner=False)
 def load_metrics() -> dict:
     """Hold-out accuracy saved by src/train_model.py (empty if not trained yet)."""
@@ -1220,12 +1313,10 @@ def prediction_reasons(features: dict, home_team: str, away_team: str) -> list[s
 
 def _render_match_header(home_team: str, away_team: str, features: dict) -> None:
     def _side(team: str, venue: str, last5: list[str]) -> str:
-        code, colour = _team_style(team)
         return (
             f"<div style='text-align:center; flex:1;'>"
-            f"<div style='width:56px; height:56px; border-radius:50%; background:{colour}; color:#fff; "
-            f"margin:0 auto 8px; display:flex; align-items:center; justify-content:center; "
-            f"font-weight:700; letter-spacing:0.5px;'>{code}</div>"
+            f"<div style='margin:0 auto 6px; height:76px; display:flex; align-items:center; "
+            f"justify-content:center;'>{club_badge_html(team, 66)}</div>"
             f"<div style='font-size:1.15rem; font-weight:700;'>{team}</div>"
             f"<div style='font-size:0.8rem; color:#57606a; margin:2px 0 6px;'>{venue}</div>"
             f"<div>{_form_strip(last5)}</div>"
@@ -1416,25 +1507,43 @@ def _pitch_svg(team: str, xi: list[dict]) -> str:
     _, colour = _team_style(team)
     lines = "#8fc79a"
     dots = ""
-    for (x, y), p in zip(_PITCH_SPOTS, xi):
+    for i, ((x, y), p) in enumerate(zip(_PITCH_SPOTS, xi)):
         surname = p["name"].split()[-1]
+        photo = _image_data_uri("players", p["name"])
         if p.get("missing"):        # nobody to cover: grey, dashed
-            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='#8c959f' stroke='#ffffff' "
-                      f"stroke-width='2' stroke-dasharray='4 3'/>")
+            fill, ring, ring_w, dash = "#8c959f", "#ffffff", 2, " stroke-dasharray='4 3'"
             num_fill, label = "#ffffff", f"{surname} ✕"
         elif p.get("sub_for"):      # substitute: white shirt with club-colour ring
-            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='#ffffff' stroke='{colour}' "
-                      f"stroke-width='3'/>")
+            fill, ring, ring_w, dash = "#ffffff", colour, 3, ""
             num_fill, label = colour, f"↑ {surname}"
         else:
-            circle = (f"<circle cx='{x}' cy='{y}' r='15' fill='{colour}' stroke='#ffffff' "
-                      f"stroke-width='2'/>")
+            fill, ring, ring_w, dash = colour, "#ffffff", 2, ""
             num_fill, label = "#ffffff", surname
+
+        if photo and not p.get("missing"):
+            # Face in a circle, ring shows starter/sub, small shirt-number tag
+            clip = f"face-{slugify(team)}-{i}"
+            marker = (
+                f"<clipPath id='{clip}'><circle cx='{x}' cy='{y}' r='16'/></clipPath>"
+                f"<circle cx='{x}' cy='{y}' r='16' fill='#ffffff'/>"
+                f"<image href='{photo}' x='{x - 16}' y='{y - 16}' width='32' height='32' "
+                f"preserveAspectRatio='xMidYMid slice' clip-path='url(#{clip})'/>"
+                f"<circle cx='{x}' cy='{y}' r='16' fill='none' stroke='{ring if p.get('sub_for') else colour}' "
+                f"stroke-width='{ring_w + 1}'/>"
+                f"<circle cx='{x + 13}' cy='{y - 12}' r='7' fill='{colour}' stroke='#ffffff'/>"
+                f"<text x='{x + 13}' y='{y - 9}' text-anchor='middle' font-size='8' "
+                f"font-weight='700' fill='#ffffff'>{p['no']}</text>"
+            )
+        else:
+            marker = (
+                f"<circle cx='{x}' cy='{y}' r='16' fill='{fill}' stroke='{ring}' "
+                f"stroke-width='{ring_w}'{dash}/>"
+                f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-size='11' font-weight='700' "
+                f"fill='{num_fill}'>{p['no']}</text>"
+            )
         dots += (
-            circle
-            + f"<text x='{x}' y='{y + 4}' text-anchor='middle' font-size='11' font-weight='700' "
-            f"fill='{num_fill}'>{p['no']}</text>"
-            f"<text x='{x}' y='{y + 29}' text-anchor='middle' font-size='10.5' fill='#0d3b17' "
+            marker
+            + f"<text x='{x}' y='{y + 30}' text-anchor='middle' font-size='10.5' fill='#0d3b17' "
             f"font-weight='600'>{label}</text>"
         )
     return (
@@ -1472,13 +1581,22 @@ def _bench_strip(team: str, plan: dict, out: list[str]) -> str:
     return f"<div style='margin:6px 0 4px;'><b style='font-size:0.85rem;'>Bench</b><br>{chips}</div>"
 
 
+def _team_title(team: str, prefix: str = "") -> str:
+    """Small badge + team name, for card headings."""
+    return (
+        f"<div style='display:flex; align-items:center; gap:10px; margin-bottom:6px;'>"
+        f"{club_badge_html(team, 30)}"
+        f"<span style='font-weight:700; font-size:1.02rem;'>{prefix} {team}</span></div>"
+    )
+
+
 def _render_lineup_changes(home_team: str, away_team: str) -> None:
     """Coach view: who comes in for whom, and how much cover is left."""
     st.markdown("#### 🔁 Line-up changes")
     for col, team, icon in zip(st.columns(2), (home_team, away_team), ("🏠", "✈️")):
         plan = plan_lineup(team)
         with col, st.container(border=True):
-            st.markdown(f"**{icon} {team}**")
+            st.markdown(_team_title(team, icon), unsafe_allow_html=True)
             if not plan["changes"]:
                 st.markdown("✅ Full-strength XI available.")
             for player_out, player_in, pos in plan["changes"]:
@@ -1502,9 +1620,10 @@ def _render_squad_tab(home_team: str, away_team: str) -> None:
     teams = ((home_team, "🏠 Home"), (away_team, "✈️ Away"))
     for col, (team, venue) in zip(st.columns(2), teams):
         with col, st.container(border=True):
+            st.markdown(_team_title(team, venue), unsafe_allow_html=True)
             _unavailable_players(team)  # make sure the default list exists
             out = st.multiselect(
-                f"{venue} · {team} — unavailable",
+                "Unavailable players",
                 [p["name"] for p in _squad(team)],
                 key=f"out_{team}",
                 placeholder="Everyone available",
@@ -1550,12 +1669,14 @@ def _render_squad_table(team: str) -> None:
         }
         for p in players
     ])
+    table.insert(0, "Photo", [player_picture_uri(team, p["name"]) for p in players])
     st.dataframe(
         table,
         hide_index=True,
         width="stretch",
         height=35 * (len(table) + 1) + 3,
         column_config={
+            "Photo": st.column_config.ImageColumn("", width="small"),
             "Rating": st.column_config.ProgressColumn(
                 "Last-match rating", min_value=4.0, max_value=10.0, format="%.1f"
             ),
