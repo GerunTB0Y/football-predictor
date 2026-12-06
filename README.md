@@ -1,21 +1,68 @@
 # Premier League Football Match Outcome Predictor
 
-A machine-learning web application that predicts the probability of a **home win**, **draw**, or **away win** for a Premier League fixture, trained on historical match data.
+A machine-learning web application that predicts the probability of a **home win**, **draw**, or **away win** for any Premier League fixture. It is trained on every Premier League result since 2005/06 and its data updates itself every day.
 
 ---
 
 ## Problem Statement
 
-Football results are hard to anticipate, even for experienced fans and analysts. Most people rely on gut feeling or on bookmakers' odds, and odds don't explain *why* a team is expected to win.
+Football results are hard to predict. Fans, journalists and coaches usually rely on gut feeling, media opinion or bookmakers' odds. Odds give a number but don't explain *why* one team is favoured. The information that matters is spread across many places: recent form, head-to-head history, team strength, manager changes, squad availability and tactics.
 
-This project builds a machine learning model that uses only information known **before kickoff**:
+The specific problems are:
 
-- Recent form (last 5 matches)
-- Home and away record (season to date)
-- Head-to-head history
-- Rest days since last match
+1. **No clear, explained prediction.** Most tools give a pick or odds without showing which pre-match factors lead to it.
+2. **Information is scattered.** Results, manager records, squads and tactics sit on different websites, so comparing two teams takes a lot of manual work.
+3. **Data goes out of date.** A prediction made from last month's data ignores current form, new managers and transfers.
+4. **Team news isn't reflected.** Missing players affect a match, but simple predictors don't let users test "what if this player is out?"
 
-From these it predicts the outcome as **home win (H)**, **draw (D)**, or **away win (A)**, with a probability for each outcome.
+**Objective:** build a web application that predicts the probability of a home win, draw or away win for any Premier League fixture. It must use only information known before kickoff, explain its prediction in plain language, show supporting statistics for fans, analysts and coaches, and keep its data current without manual work.
+
+---
+
+## Solution
+
+**1. Real data, updated automatically**
+
+- **Results:** every Premier League result since 2005/06 (over 8,100 matches) from [football-data.co.uk](https://www.football-data.co.uk/), including match statistics such as shots, corners and cards.
+- **Managers:** every manager spell with start and end dates, from Wikipedia.
+- **Squads:** current first-team squads with each player's position, club appearances and international caps, from Wikipedia.
+- **Automatic updates:** a GitHub Actions workflow downloads new results and manager changes every day. Every week it also refreshes squads and retrains the model. Streamlit Cloud redeploys the website automatically (see [Automatic updates](#automatic-updates)).
+
+**2. Pre-match features only (no data leakage)**
+
+For each match, 21 features are calculated only from matches played *before* it:
+
+- **Long-term strength:** Elo rating, and points and goal difference per game over the last 38 matches.
+- **Recent form:** points and goal averages over the last 5 matches.
+- **Context:** home and away record this season, head-to-head history and rest days.
+
+**3. Machine learning model**
+
+- **Model:** a Random Forest classifier, tuned with grid search on log loss so its probabilities are realistic rather than forced to be balanced.
+- **Testing:** each later season is replayed using only earlier seasons for training. Averaged over 2021/22 to 2025/26, it predicts the right result **53.4%** of the time, against **44.1%** for always picking the home team (see [Model accuracy](#model-accuracy)). Good public football models typically reach about 50–55%.
+- **Manager features:** these were tested and did not improve accuracy, so the model leaves them out. They are still shown in the app for context.
+
+**4. Interactive web application (Streamlit)**
+
+- **Prediction overview:**
+  - Win, draw and loss probabilities with a confidence label.
+  - The most likely scoreline and the chance of 3 or more goals, from a Poisson goals model.
+  - The model's accuracy, so users know how much to trust it.
+  - A plain-language "Why this prediction" section.
+- **Tabs for different users:**
+  - *Form & stats* for fans.
+  - *Analysts* for side-by-side statistics, goal trends and feature importance.
+  - *Coaches* for manager records, tactics, formations, each manager's measured playing style and line-up changes.
+  - *Squad*, which shows each team's starting XI on a pitch in the manager's usual formation, with the rest of the squad listed below.
+- **"What if" team news:** users mark players as unavailable. The app brings in the best-fitting replacement and adjusts the prediction.
+- **Design:** a dark theme with club colours, which also works on phones.
+
+**5. Limitations**
+
+- **Prediction accuracy:** football has a lot of randomness, and the model never predicts a draw, which is common for football models.
+- **Data quality:** squads and manager data depend on Wikipedia's accuracy, and injuries must be entered by hand.
+- **Starting XI:** the suggested XI is based on positions and experience, not the manager's actual team selection.
+- **Missing-player adjustment:** this is a rule of thumb, not part of the trained model.
 
 ---
 
@@ -28,7 +75,10 @@ From these it predicts the outcome as **home win (H)**, **draw (D)**, or **away 
 | Model serialisation | joblib |
 | Web UI | Streamlit |
 | Testing | pytest |
-| Visualisation | matplotlib / seaborn |
+| Visualisation | matplotlib |
+| Data sources | football-data.co.uk (results), Wikipedia (managers, squads) |
+| Automatic updates | GitHub Actions (scheduled workflow) |
+| Hosting | Streamlit Community Cloud |
 
 ---
 
