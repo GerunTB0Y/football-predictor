@@ -1,9 +1,9 @@
 {
-  "holdout_accuracy": 0.4895,
+  "holdout_accuracy": 0.4842,
   "home_pick_baseline": 0.4263,
   "holdout_matches": 380,
   "holdout_season": 2025,
-  "backtest_accuracy": 0.5338,
+  "backtest_accuracy": 0.5333,
   "backtest_home_pick": 0.4409,
   "backtest_seasons": [
     2021,
