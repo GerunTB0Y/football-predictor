@@ -39,7 +39,7 @@ For each match, 21 features are calculated only from matches played *before* it:
 **3. Machine learning model**
 
 - **Model:** a Random Forest classifier, tuned with grid search on log loss so its probabilities are realistic rather than forced to be balanced.
-- **Testing:** each later season is replayed using only earlier seasons for training. Averaged over 2021/22 to 2025/26, it predicts the right result **53.4%** of the time, against **44.1%** for always picking the home team (see [Model accuracy](#model-accuracy)). Good public football models typically reach about 50–55%.
+- **Testing:** each later season is replayed using only earlier seasons for training. Averaged over 2021/22 to 2025/26, it predicts the right result about **53%** of the time, against **44%** for always picking the home team (see [Model accuracy](#model-accuracy)). Good public football models typically reach about 50–55%.
 - **Manager features:** these were tested and did not improve accuracy, so the model leaves them out. They are still shown in the app for context.
 
 **4. Interactive web application (Streamlit)**
@@ -68,17 +68,24 @@ For each match, 21 features are calculated only from matches played *before* it:
 
 ## Tech Stack
 
-| Component | Library |
+| Component | Library / service |
 |---|---|
-| Data handling | pandas 2.x |
-| Machine learning | scikit-learn 1.5 |
-| Model serialisation | joblib |
-| Web UI | Streamlit |
+| Language | Python 3.14 |
+| Data handling | pandas 3.1, NumPy 2.4 |
+| Machine learning | scikit-learn 1.9.1 |
+| Model serialisation | joblib 1.6 |
+| Web UI | Streamlit 1.67 |
+| Visualisation | matplotlib 3.11 |
 | Testing | pytest |
-| Visualisation | matplotlib |
 | Data sources | football-data.co.uk (results), Wikipedia (managers, squads) |
 | Automatic updates | GitHub Actions (scheduled workflow) |
 | Hosting | Streamlit Community Cloud |
+
+`requirements.txt` pins these **exact** versions. A saved scikit-learn model
+only loads with the scikit-learn version that trained it, so GitHub Actions
+(which retrains the model) and Streamlit Cloud (which loads it) must always
+install the same versions. See [Troubleshooting](#troubleshooting) for how to
+upgrade safely.
 
 ---
 
@@ -86,15 +93,18 @@ For each match, 21 features are calculated only from matches played *before* it:
 
 ### 1. Create and activate a virtual environment
 
+Use **Python 3.14**, the same version as Streamlit Cloud and the GitHub Actions
+job.
+
 **Windows (PowerShell):**
 ```powershell
-python -m venv venv
+py -3.14 -m venv venv
 .\venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
 ```bash
-python3 -m venv venv
+python3.14 -m venv venv
 source venv/bin/activate
 ```
 
@@ -135,8 +145,13 @@ GitHub Actions workflow in `.github/workflows/update-data.yml` does it:
 
 If anything changed it commits to `main`, and Streamlit Cloud redeploys the
 app, so predictions use form, Elo and head-to-head up to the latest matchday.
-To run it now: GitHub → **Actions** → **Update data** → **Run workflow** (tick
-"Also refresh squads and retrain the model" for the full update).
+The app notices the changed files and reloads them by itself, so no reboot is
+needed for a data update. To run it now: GitHub → **Actions** → **Update
+data** → **Run workflow** (tick "Also refresh squads and retrain the model" for
+the full update).
+
+The workflow uses Python 3.14 and installs `requirements.txt`, the same as
+Streamlit Cloud, so the model it trains always loads on the website.
 
 Because the workflow commits to `main`, run `git pull` before pushing your own
 changes. Manager tactics (`data/manager_tactics.csv`) are still written by
@@ -151,7 +166,7 @@ Run each module in order.
 
 ### Module 1 — Data Preparation
 
-Cleans the raw dataset, computes pre-match features (form, home/away record, head-to-head, rest days), and writes chronological train / validation / hold-out CSV splits to `data/processed/`.
+Computes the pre-match features for every match (Elo rating, long-run points and goal difference, recent form, home/away record, head-to-head, rest days, plus the manager features), and writes chronological train / validation / hold-out CSV splits to `data/processed/`. Only complete seasons are split; the season in progress stays in the raw data for the app's current form. Takes about 3–4 minutes.
 
 ```bash
 python src/prepare_data.py
@@ -167,7 +182,7 @@ python src/feature_engineering.py
 
 ### Module 3 — Model Training
 
-Trains a Random Forest classifier (multiclass: H / D / A), tunes hyperparameters, and serialises the final model to `models/random_forest.joblib`.
+Trains a Random Forest classifier (multiclass: H / D / A), tunes hyperparameters by log loss, replays the last 5 seasons to measure accuracy, and saves the final model to `models/random_forest.joblib`. The accuracy figures and the scikit-learn version used are written to `models/metrics.json`, which the app reads.
 
 ```bash
 python src/train_model.py
@@ -197,13 +212,16 @@ python src/predict.py
 streamlit run app/streamlit_app.py
 ```
 
-Open your browser at `http://localhost:8501`. Select the home team and away team, then click **Predict** to see win / draw / loss probabilities.
+Open your browser at `http://localhost:8501`. Pick the home and away teams in the sidebar, then click **Predict outcome** to see win / draw / loss probabilities, the likely score, the reasons, and the Form & stats, Analysts, Coaches and Squad tabs.
 
 ---
 
 ## Running tests
 
+pytest is not in `requirements.txt` (the website doesn't need it), so install it first:
+
 ```bash
+pip install pytest
 pytest tests/
 ```
 
@@ -215,9 +233,10 @@ All tests must pass before proceeding to the Streamlit demo.
 
 - **No betting odds as features** — excluded to avoid data leakage and market-price bias.
 - **No team names as model features** — only statistical features derived from recent history are used; names appear in the UI only.
-- **Chronological split** — training < validation < hold-out by season; no random shuffling across time boundaries.
-- **Pre-match only features** — form, home/away record, H2H and rest days are computed strictly from matches that occurred *before* the fixture being predicted.
-- **Three-class target** — H (home win), D (draw), A (away win). The model outputs calibrated probabilities for all three classes.
+- **Chronological split** — training < validation < hold-out by season; no random shuffling across time boundaries. Only complete seasons are used for training and testing.
+- **Pre-match only features** — Elo, form, home/away record, H2H and rest days are computed strictly from matches that occurred *before* the fixture being predicted.
+- **Three-class target** — H (home win), D (draw), A (away win). The model outputs a probability for each, tuned on log loss rather than forced class balance, so the probabilities stay realistic.
+- **Pinned package versions** — GitHub Actions retrains the model and Streamlit Cloud loads it, so both install the exact versions in `requirements.txt`.
 
 ---
 
@@ -225,6 +244,17 @@ All tests must pass before proceeding to the Streamlit demo.
 
 ```
 Football Predictor/
+├── .github/workflows/
+│   └── update-data.yml              # Daily data update + weekly retrain (GitHub Actions)
+├── .streamlit/
+│   └── config.toml                  # Dark theme for the web app
+├── app/
+│   └── streamlit_app.py             # Module 6 — web UI
+├── assets/
+│   ├── README.md                    # How to add your own club logos and player photos
+│   ├── FILENAMES.md                 # Exact image file name for every club and player
+│   ├── logos/                       # Optional club logos (you add these)
+│   └── players/                     # Optional player photos (you add these)
 ├── data/
 │   ├── premier_league.csv           # Real results since 2005/06 (football-data.co.uk)
 │   ├── managers.csv                 # Manager spells with dates (Wikipedia)
@@ -232,23 +262,26 @@ Football Predictor/
 │   ├── manager_tactics.csv          # Managers' usual formation and style (hand-written)
 │   ├── download_data.py             # Downloads/refreshes the results, managers and squads
 │   ├── create_sample_dataset.py     # Old synthetic dataset generator (no longer used)
-│   └── processed/                   # Generated CSV splits (gitignored)
-├── requirements.txt
-├── README.md
-├── .gitignore
+│   └── processed/                   # Generated CSV splits (not committed)
+├── models/                          # Committed so the website can load them
+│   ├── random_forest.joblib         # Trained model
+│   ├── preprocessor.joblib          # Fitted preprocessing pipeline
+│   ├── feature_names.joblib         # Feature order the model expects
+│   ├── metrics.json                 # Accuracy figures + scikit-learn version
+│   └── feature_importance.png       # Feature-importance chart shown in the app
 ├── src/
 │   ├── prepare_data.py              # Module 1 — data preparation & feature computation
 │   ├── feature_engineering.py       # Module 2 — preprocessing pipeline
 │   ├── train_model.py               # Module 3 — model training & hyperparameter tuning
 │   ├── interpret_model.py           # Module 4 — feature importance
 │   └── predict.py                   # Module 5 — live prediction challenge
-├── models/                          # Serialised artefacts (gitignored)
-├── app/
-│   └── streamlit_app.py             # Module 6 — web UI
-└── tests/
-    ├── test_prepare_data.py
-    ├── test_feature_engineering.py
-    └── test_predict.py
+├── tests/
+│   ├── test_prepare_data.py
+│   ├── test_feature_engineering.py
+│   └── test_predict.py
+├── requirements.txt                 # Exact package versions (see Tech Stack)
+├── DEPLOY.md                        # Deploying to Streamlit Community Cloud
+└── README.md
 ```
 
 ---
@@ -283,12 +316,17 @@ on earlier seasons and then predicts every match of that season.
 
 | Season | Model | Always pick "home win" |
 |---|---|---|
-| 2021/22 | 54.4% | 42.7% |
+| 2021/22 | 54.6% | 42.7% |
 | 2022/23 | 54.6% | 48.3% |
 | 2023/24 | 57.3% | 45.9% |
 | 2024/25 | 51.7% | 40.9% |
-| 2025/26 | 48.9% | 42.6% |
+| 2025/26 | 48.7% | 42.6% |
 | **Average** | **53.4%** | **44.1%** |
+
+*Measured December 2026.* The model is retrained every week, and each
+retrain moves these figures by a few tenths of a percent. The app's
+"Model accuracy" card always shows the current model's figures, read from
+`models/metrics.json`.
 
 2025/26 was a hard season to predict (27% draws, and the model never predicts
 a draw). Good public football models typically reach about 50–55%.
@@ -328,3 +366,30 @@ winger, striker), preferring the more established player (appearances for the
 club plus international caps). Wikipedia does not say who actually starts, so
 the formation and XI can be changed. Injuries are not in the data: mark
 unavailable players and the best-fitting available player replaces each one.
+
+---
+
+## Troubleshooting
+
+**The website shows a `TypeError` from `sklearn.tree._tree.Tree.__cinit__`
+while loading `random_forest.joblib`** (or the message "The prediction model
+couldn't be loaded"). The model was saved by a different scikit-learn version
+from the one installed on Streamlit Cloud. Check that `requirements.txt` still
+pins exact versions (`==`, not `>=`), then reboot the app on Streamlit Cloud
+(**Manage app → ⋮ → Reboot app**) so it reinstalls them. `models/metrics.json`
+records which scikit-learn version trained the current model.
+
+**Upgrading a package** (for example a newer scikit-learn):
+
+1. Change the version in `requirements.txt` and push it. Streamlit Cloud
+   reinstalls its packages whenever this file changes.
+2. In GitHub → **Actions** → **Update data** → **Run workflow**, tick "Also
+   refresh squads and retrain the model", so the model is retrained with the
+   new version straight away.
+
+**`ImportError: cannot import name ...` after an update.** The app reloads the
+`src/` modules on every run, so this should not happen any more; if it does,
+reboot the app once.
+
+**Your own `git push` is rejected.** The update workflow commits to `main`
+every day. Run `git pull` first, then push again.
