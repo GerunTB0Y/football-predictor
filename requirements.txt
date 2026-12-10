@@ -1,7 +1,14 @@
-# Runtime dependencies (Streamlit Cloud deployment)
-pandas>=2.2,<4.0
-scikit-learn>=1.5,<2.0
-joblib>=1.4,<2.0
-streamlit>=1.50,<2.0
-matplotlib>=3.9,<4.0
-numpy>=1.26,<3.0
+# Runtime dependencies (Streamlit Cloud deployment and the GitHub Actions update job)
+#
+# Exact versions on purpose: the weekly GitHub Actions job retrains the model and
+# saves it with joblib, and a scikit-learn model can only be loaded by the same
+# scikit-learn version that saved it. Pinning keeps GitHub Actions and Streamlit
+# Cloud identical. To upgrade, change the versions here (Streamlit Cloud reinstalls
+# when this file changes), then run the "Update data" workflow with
+# "Also refresh squads and retrain the model" ticked.
+pandas==3.1.2
+scikit-learn==1.9.1
+joblib==1.6.0
+streamlit==1.67.0
+matplotlib==3.11.0
+numpy==2.4.6

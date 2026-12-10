@@ -25,6 +25,7 @@ Outputs:
 """
 
 import json
+import sklearn
 import pathlib
 import sys
 
@@ -218,6 +219,8 @@ def main() -> None:
         "backtest_accuracy": round(float(np.mean(bt_acc)), 4),
         "backtest_home_pick": round(float(np.mean(bt_base)), 4),
         "backtest_seasons": [int(s) for s in backtest_seasons],
+        # The app needs this exact version to load the saved model
+        "sklearn_version": sklearn.__version__,
     }
     (MODELS_DIR / "metrics.json").write_text(json.dumps(metrics, indent=2))
 

@@ -228,8 +228,21 @@ def load_model_and_preprocessor():
 @st.cache_resource(show_spinner="Loading model...")
 def _load_model_and_preprocessor(version: str):
     """Load and cache the trained model and preprocessing pipeline."""
-    model = joblib.load(MODELS_DIR / "random_forest.joblib")
-    preprocessor = joblib.load(MODELS_DIR / "preprocessor.joblib")
+    try:
+        model = joblib.load(MODELS_DIR / "random_forest.joblib")
+        preprocessor = joblib.load(MODELS_DIR / "preprocessor.joblib")
+    except Exception as exc:
+        # Almost always a scikit-learn version mismatch: a saved model only loads
+        # with the scikit-learn version that trained it.
+        import sklearn
+        trained_with = load_metrics().get("sklearn_version", "unknown")
+        st.error(
+            "The prediction model couldn't be loaded. It was trained with scikit-learn "
+            f"{trained_with}, but this server has {sklearn.__version__}. Make the versions "
+            "match in requirements.txt (or retrain the model), then reboot the app."
+        )
+        st.caption(f"Details: {type(exc).__name__}: {exc}")
+        st.stop()
     return model, preprocessor
 
 
